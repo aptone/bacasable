@@ -2,15 +2,28 @@
 
 Bac à sable de particules 2D dans le navigateur, dans l'esprit de *Sandbox Particle World*, mais avec une physique et une chimie plus réalistes : température et conduction, changements de phase avec chaleur latente, densités réelles, réactions chimiques avec leurs vraies équations, résistance des matériaux et fission nucléaire.
 
-L'application tient en un seul fichier HTML, sans dépendance ni build. Elle fonctionne sur PC (souris, clavier) et sur mobile (tactile).
+Les solides sont de vrais corps rigides (moteur [Rapier](https://rapier.rs)) : ils tournent, basculent, flottent, se percutent et se brisent. Le rendu passe par WebGL2. L'application fonctionne sur PC (souris, clavier) et sur mobile (tactile).
 
 ## Lancer
 
-Ouvrir `index.html` dans un navigateur récent. Hors ligne, seules les polices Google (Space Grotesk, IBM Plex Mono) sont remplacées par des polices système.
+Ouvrir `index.html` dans un navigateur récent. C'est la version construite : un seul fichier autonome (Rapier compris, environ 3,5 Mo) qui marche aussi hors ligne ; seules les polices Google (Space Grotesk, IBM Plex Mono) sont alors remplacées par des polices système.
 
-Pour publier avec GitHub Pages : *Settings → Pages → Deploy from a branch → `main` / root*.
+GitHub Pages : *Settings → Pages → Deploy from a branch → `main` / root*. Le site sert ce même `index.html`.
 
-## État actuel (v4)
+## Développer
+
+```
+npm install
+npm run dev     # serveur de développement sur dev.html, rechargement à chaud
+npm run build   # reconstruit index.html (à committer)
+npm run lint    # ESLint
+```
+
+La source est `dev.html` + `src/`. Ne pas modifier `index.html` à la main : il est régénéré par `npm run build`.
+
+Dans la console du navigateur, `__lab.perf` donne le temps moyen d'un pas de simulation et d'une image (en ms), et `__lab.rigidStats()` le nombre de corps rigides et de corps éveillés.
+
+## État actuel (v5)
 
 ### Matières (49 types)
 
@@ -24,7 +37,7 @@ Pour publier avec GitHub Pages : *Settings → Pages → Deploy from a branch �
 ### Matériel et outils
 
 - **Matériel :** bécher, grand bécher, bec Bunsen (on/off), trépied, lests de 100 kg et 1 t.
-- **Outils :** étincelle, chauffer, refroidir, agitateur, robinet du bec, source de neutrons, gomme.
+- **Outils :** main (pousser ou lancer un objet), étincelle, chauffer, refroidir, agitateur, robinet du bec, source de neutrons, gomme.
 - **Vues :** normale, thermique, contraintes mécaniques.
 - **Vitesse :** pas de temps fixe (30 pas/s à ×1, indépendant de la fréquence de l'écran), ×¼ à ×2 ; pas-à-pas avec le bouton « Pas ▸ » ou la touche N ; touches − et + pour la vitesse.
 
@@ -87,11 +100,17 @@ Ce sont des particules suivies une à une, dans des tableaux séparés de la gri
 - Chaque fission dégage de la chaleur et 2 ou 3 neutrons. L'uranium fond en corium au-delà de 1132 °C.
 - La lueur bleue dans l'eau imite l'effet Tcherenkov.
 
-### Objets rigides
+### Corps rigides (Rapier)
 
-- **Définition :** les cellules solides qui se touchent et portent le même identifiant d'objet. Un trait de pinceau ou un tampon (bécher, trépied…) forme un objet. Un trait de la même matière qui touche un objet existant s'y soude.
-- **Appui :** un objet ne tient que s'il repose par-dessous sur le sol, une poudre ou un autre objet lui-même soutenu. Il n'y a ni collage latéral ni ancrage aux bords de l'écran.
-- **Mouvement :** sans appui, l'objet tombe d'un bloc avec accélération, ou flotte s'il est moins dense que le liquide. Si son centre de gravité sort de sa zone d'appui, il glisse vers ce côté.
+Chaque objet solide (cellules connexes de même identifiant : un trait de pinceau, un bécher, un lest…) est un corps Rapier avec position, angle, vitesse et rotation. Il reste aussi « tamponné » dans la grille, ce qui permet à la chaleur, à la chimie, à la résistance des matériaux et au rendu de continuer à travailler cellule par cellule. À chaque pas :
+
+1. **Relecture.** La grille rend au corps les cellules modifiées (température, carbone, type). Une cellule fondue, brûlée, rompue ou gommée est retirée ; si le corps se retrouve en plusieurs morceaux, chacun devient un corps séparé qui garde la vitesse de l'original.
+2. **Conversion.** Les nouveaux solides deviennent des corps. Un trait de pinceau en cours n'est converti qu'au relâchement ; s'il touche un corps de même matière, il s'y soude.
+3. **Terrain.** La paillasse et les poudres qui reposent sur elle par une colonne continue forment un terrain fixe (voxels Rapier, par blocs de 16 × 16, reconstruits seulement là où ils ont changé). Une poudre posée sur un objet pèse sur lui au lieu de le bloquer.
+4. **Couplage avec les fluides.** Ligne de flottaison mesurée de part et d'autre du corps ; poussée d'Archimède et traînée appliquées à chaque cellule immergée, à sa position réelle, ce qui donne le couple de redressement. Les poudres posées sur un corps, et le liquide au fond d'un récipient, pèsent sur lui.
+5. **Pas Rapier.** Gravité identique à celle des poudres, collisions entre objets avec détection continue, mise en sommeil des objets au repos.
+6. **Chocs.** Un matériau fragile (verre, glace, pierre, fonte) dont la vitesse change brutalement casse du côté de l'impact, d'autant plus que le choc est violent.
+7. **Retamponnage.** Un corps qui a bougé est effacé puis redessiné à sa nouvelle position et à son nouvel angle. La matière qu'il occupe (liquide, poudre, gaz) est repoussée vers la case libre la plus proche à travers le fluide : la masse est conservée et le niveau monte.
 
 ### Résistance des matériaux
 
@@ -101,49 +120,49 @@ Ce sont des particules suivies une à une, dans des tableaux séparés de la gri
 - **Résistances réelles :** pierre 15 MPa, bois 40 MPa, verre 45 MPa, acier selon sa teneur en carbone (jusqu'à environ 800 MPa), fonte 200 MPa fragile. L'acier perd la moitié de sa résistance à 600 °C.
 - **Rupture :** brutale pour les matériaux fragiles, par endommagement progressif pour les ductiles.
 
+### Rendu (WebGL2)
+
+La simulation prépare à chaque image cinq textures de la taille de la grille : couleur des solides, émission, liquides et gaz en alpha prémultiplié, et une texture auxiliaire (occupation, chaleur, motif de matière). Le shader de composition ajoute un grain propre à chaque matière (grains de sable, veines de la pierre, fibres du bois, métal brossé, reflets du verre), un relief éclairé par le haut tiré de l'occupation lissée, un ombrage d'ambiance à l'intérieur des tas, des liquides à surface lisse avec reflet et miroitement, des gaz flous, une ondulation de l'air chaud, un halo et une lumière portée par les sources chaudes, puis un tonemapping filmique. Les vues thermique et contraintes restent sans effets.
+
 ## Limites connues (ce qui n'est « pas encore ça »)
 
-- **Pas de rotation des solides.** Le basculement est approché par un glissement latéral : il faudrait un vrai corps rigide (angle, moment d'inertie, couple) ou un moteur physique dédié.
-- **La stabilité ne voit pas les charges portées.** Elle utilise le centre de gravité de l'objet seul, sans ce qu'il porte.
-- **Pas de quantité de mouvement.** Pas de chocs ni de rebonds entre objets, et un impact ne casse rien.
+- **Couplage corps-fluides approché.** Une seule ligne de flottaison par corps ; l'air enfermé dans un récipient n'est pas compté, donc un bécher vide coule au lieu de flotter. La rupture au choc repose sur la variation de vitesse, pas sur une onde de contrainte.
+- **Formes pixelisées en rotation.** Un corps tourné est redessiné sur la grille, avec l'aliasing que cela implique ; une soudure faite pendant qu'un corps bouge peut être perdue.
+- **Poudres et corps.** Une poudre au contact d'un objet est soit un appui fixe (si elle repose sur la paillasse), soit une charge ; elle ne pousse pas latéralement un objet enfoui.
 - **Modèle de flexion approché.** La poutre est calculée comme deux consoles partant des appuis : la rupture apparaît près des appuis, et le moment vaut environ deux fois celui d'une poutre encastrée.
 - **Pas de pression dans les fluides.** Pas de vases communicants, pas d'expansion des gaz à l'explosion.
 - **Stœchiométrie et cinétique non conservées.** Ce sont des probabilités par contact, sans bilan de masse exact.
 - **Échelle incohérente.** Le labo de chimie et le banc de flexion partagent la même grille, alors que 10 cm par cellule ne convient pas pour un bécher.
-- **Rendu :** la mousse se comporte comme une poudre légère, la flamme du bec Bunsen reste petite et les flammes du potassium sont brèves.
-- **Code monolithique.** Environ 1250 lignes de JavaScript dans un seul fichier.
+- **Rendu :** la mousse se comporte comme une poudre légère, la flamme du bec Bunsen reste petite et les flammes du potassium sont brèves. Pas d'ombres portées : la lumière des sources chaudes est diffuse.
+- **Poids du fichier.** Rapier embarqué fait passer `index.html` à environ 3,5 Mo.
 
 ## Pistes pour la suite
 
-1. **Découper le code en modules :** `materials`, `sim/move`, `sim/heat`, `sim/chem`, `sim/rigid`, `sim/neutrons`, `render`, `ui`, `experiments`. Ajouter un bundler léger comme Vite.
-2. **Décrire les matières et les réactions dans des tables de données (JSON).** Une réaction se définirait par ses réactifs, sa condition, sa probabilité, sa variation de chaleur et ses produits, à la place des `switch` codés en dur.
-3. **Corps rigides avec rotation.** Soit intégrer un moteur 2D (planck.js ou matter.js) pour les solides en gardant l'automate pour les poudres, les liquides et les gaz ; soit écrire un corps rigide maison sur grille (rotation par rééchantillonnage).
-4. **Champ de pression** pour les liquides et les gaz : vases communicants, souffle des explosions.
-5. **Électricité :** conducteurs, pile, électrolyse de l'eau (production de H₂ et O₂), effet Joule.
-6. **Nouvelles expériences guidées :** électrolyse, recristallisation du sel, distillation, combustion du fer, haut fourneau complet jusqu'à l'acier.
-7. **Échelle par scène** (mm pour la chimie, cm pour les structures) et un affichage d'unités cohérent.
-8. **Performances :** passage en WebGL ou WebGPU pour le rendu, Web Worker pour la simulation.
+1. **Décrire les matières et les réactions dans des tables de données (JSON).** Une réaction se définirait par ses réactifs, sa condition, sa probabilité, sa variation de chaleur et ses produits, à la place des `switch` codés en dur.
+2. **Champ de pression** pour les liquides et les gaz : vases communicants, souffle des explosions qui projette les corps.
+3. **Électricité :** conducteurs, pile, électrolyse de l'eau (production de H₂ et O₂), effet Joule.
+4. **Nouvelles expériences guidées :** électrolyse, recristallisation du sel, distillation, combustion du fer, haut fourneau complet jusqu'à l'acier, levier ou catapulte avec les corps rigides.
+5. **Échelle par scène** (mm pour la chimie, cm pour les structures) et un affichage d'unités cohérent.
+6. **Performances :** simulation dans un Web Worker ; automate en compute shader WebGPU.
+7. **Fluides et solides unifiés (MLS-MPM sur WebGPU)** pour une vraie mécanique des fluides, au prix d'une réécriture du cœur.
 
-## Structure du fichier actuel
+## Structure du code
 
-`index.html` contient, dans l'ordre :
-
-1. **CSS :** jetons de couleur, barre d'outils, feuilles (tableau périodique, carnet, expériences), carte de guide.
-2. **HTML :** canevas, lecture sous le curseur, barre d'outils, feuilles.
-3. **JS, dans une IIFE :**
-   - tables des matières (`ST`, `DENS`, `KC`, `CAP`, `NAME`, `COL`…) ;
-   - éléments du tableau périodique ;
-   - réactions et défis ;
-   - grille et particules ;
-   - mouvement (`fall`, `gasMove`) ;
-   - chaleur (`conduct`, `trans`) ;
-   - chimie (`react`) ;
-   - structures (`structure`) ;
-   - rendu (calque matière, calque émissif et bloom par sous-échantillonnage) ;
-   - scènes et matériel ;
-   - interface ;
-   - expériences guidées (`EXPS`) ;
-   - pinceau.
+| Fichier | Rôle |
+|---|---|
+| `dev.html`, `src/style.css` | page et styles |
+| `src/main.js` | démarrage, dimensionnement, boucle à pas de temps fixe |
+| `src/materials.js`, `src/elements.js`, `src/names.js` | tables des matières, tableau périodique, noms affichés |
+| `src/reactions.js` | catalogue des réactions et défis, suivi des observations |
+| `src/grid.js` | état de la grille et utilitaires de voisinage |
+| `src/sim/step.js` | un pas complet |
+| `src/sim/move.js`, `heat.js`, `chem.js` | mouvement des poudres, liquides et gaz ; chaleur et changements de phase ; chimie |
+| `src/sim/structure.js` | résistance des matériaux |
+| `src/sim/rigid.js` | corps rigides Rapier et couplage avec la grille |
+| `src/sim/particles.js` | neutrons et étincelles |
+| `src/render/buffers.js`, `src/render/gl.js` | textures de la grille et rendu WebGL2 (repli 2D sans WebGL2) |
+| `src/scenes.js`, `src/experiments.js` | scènes, matériel, expériences guidées |
+| `src/ui.js`, `src/brush.js`, `src/hooks.js`, `src/dom.js` | interface, pinceau, liens entre modules |
 
 ## Licence
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bac à particules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Zone de simulation"></canvas>
+    <div class="hud">
+      <div class="read" id="read">Air · 20 °C</div>
+      <div class="read nuc" id="nuc" hidden></div>
+      <div class="legend" id="legend" hidden><i id="legBar"></i><div id="legTxt"></div></div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="guide" id="guide" hidden></div>
+  </div>
+  <div class="bar">
+    <div class="cats" id="cats" role="tablist" aria-label="Catégories"></div>
+    <div class="tools" id="tools" role="toolbar" aria-label="Matières et outils"></div>
+    <div class="row">
+      <label class="size" for="brush">Pinceau <input id="brush" type="range" min="1" max="10" value="3"><output id="brushOut">3</output></label>
+      <select id="view" aria-label="Vue">
+        <option value="0">Vue normale</option>
+        <option value="1">Vue thermique</option>
+        <option value="2">Vue contraintes</option>
+      </select>
+      <select id="scene" aria-label="Scène">
+        <option value="paillasse">Paillasse</option>
+        <option value="thermite">Thermite</option>
+        <option value="reacteur">Réacteur</option>
+        <option value="flexion">Banc de flexion</option>
+        <option value="fourneau">Haut fourneau</option>
+        <option value="h2">Hydrogène</option>
+      </select>
+      <select id="speed" aria-label="Vitesse">
+        <option value="0.25">Vitesse ×¼</option>
+        <option value="0.5">Vitesse ×½</option>
+        <option value="1" selected>Vitesse ×1</option>
+        <option value="2">Vitesse ×2</option>
+      </select>
+      <button class="ctrl" id="pause" aria-pressed="false">Pause</button>
+      <button class="ctrl" id="stepBtn" title="Un pas (touche N)">Pas ▸</button>
+      <button class="ctrl" id="clear">Vider</button>
+      <button class="ctrl primary" id="openExp">Expériences</button>
+      <button class="ctrl primary" id="openCarnet">Carnet</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="ptSheet" hidden>
+  <div class="sheet-in" role="dialog" aria-labelledby="ptTitle">
+    <div class="sheet-h"><h2 id="ptTitle">Tableau périodique</h2><button class="ctrl" id="closePt">Fermer</button></div>
+    <div class="sheet-b"><div class="pt" id="pt"></div><div class="ptkey" id="ptkey"></div><div class="ptinfo" id="ptinfo">Touchez un élément actif pour le prendre en main.</div></div>
+  </div>
+</div>
+<div class="sheet" id="xSheet" hidden>
+  <div class="sheet-in" role="dialog" aria-labelledby="xTitle">
+    <div class="sheet-h"><h2 id="xTitle">Expériences guidées</h2><button class="ctrl" id="closeX">Fermer</button></div>
+    <div class="sheet-b"><div class="xlist" id="xlist"></div></div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-labelledby="carnetTitle">
+    <div class="sheet-h"><h2 id="carnetTitle">Carnet de laboratoire</h2><button class="ctrl" id="closeCarnet">Fermer</button></div>
+    <div class="sheet-b" id="carnet"></div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
