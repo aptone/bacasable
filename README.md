@@ -26,6 +26,7 @@ Pour publier avec GitHub Pages : *Settings → Pages → Deploy from a branch �
 - **Matériel :** bécher, grand bécher, bec Bunsen (on/off), trépied, lests de 100 kg et 1 t.
 - **Outils :** étincelle, chauffer, refroidir, agitateur, robinet du bec, source de neutrons, gomme.
 - **Vues :** normale, thermique, contraintes mécaniques.
+- **Vitesse :** pas de temps fixe (30 pas/s à ×1, indépendant de la fréquence de l'écran), ×¼ à ×2 ; pas-à-pas avec le bouton « Pas ▸ » ou la touche N ; touches − et + pour la vitesse.
 
 ### Réactions (22)
 

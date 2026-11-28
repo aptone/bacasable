@@ -162,7 +162,14 @@ input[type=range]{accent-color:var(--accent);width:96px}
         <option value="fourneau">Haut fourneau</option>
         <option value="h2">Hydrogène</option>
       </select>
+      <select id="speed" aria-label="Vitesse">
+        <option value="0.25">Vitesse ×¼</option>
+        <option value="0.5">Vitesse ×½</option>
+        <option value="1" selected>Vitesse ×1</option>
+        <option value="2">Vitesse ×2</option>
+      </select>
       <button class="ctrl" id="pause" aria-pressed="false">Pause</button>
+      <button class="ctrl" id="stepBtn" title="Un pas (touche N)">Pas ▸</button>
       <button class="ctrl" id="clear">Vider</button>
       <button class="ctrl primary" id="openExp">Expériences</button>
       <button class="ctrl primary" id="openCarnet">Carnet</button>
@@ -1000,6 +1007,11 @@ viewEl.onchange=()=>setView(+viewEl.value);
 const pauseBtn=document.getElementById('pause');
 function setPause(v){paused=v;pauseBtn.setAttribute('aria-pressed',String(v));pauseBtn.textContent=v?'Reprendre':'Pause';}
 pauseBtn.onclick=()=>setPause(!paused);
+// Pas de temps fixe : BASE_SPS pas/s à ×1, indépendant de la fréquence de l'écran
+const BASE_SPS=30;let simSpeed=1,stepAcc=0,lastT=0,stepReq=0;
+const speedEl=document.getElementById('speed');
+speedEl.onchange=()=>{simSpeed=+speedEl.value;};
+document.getElementById('stepBtn').onclick=()=>{setPause(true);stepReq++;};
 const sceneEl=document.getElementById('scene');
 function loadScene(name){guide=null;if(typeof renderGuide==='function')renderGuide();const hint=SCENES[name]();if(hint)toast(hint,7000);}
 sceneEl.onchange=()=>loadScene(sceneEl.value);
@@ -1008,6 +1020,9 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   if(e.code==='Space'){e.preventDefault();setPause(!paused);}
   else if(e.key==='v'||e.key==='V')setView((viewMode+1)%3);
+  else if(e.key==='n'||e.key==='N'){setPause(true);stepReq++;}
+  else if(e.key==='-'){speedEl.selectedIndex=Math.max(0,speedEl.selectedIndex-1);speedEl.onchange();}
+  else if(e.key==='+'||e.key==='='){speedEl.selectedIndex=Math.min(speedEl.options.length-1,speedEl.selectedIndex+1);speedEl.onchange();}
   else if(e.key==='['){brushEl.value=Math.max(1,brush-1);brushEl.oninput();}
   else if(e.key===']'){brushEl.value=Math.min(10,brush+1);brushEl.oninput();}
   else if(e.key==='Escape'){closeSheet();closePt();closeX();}
@@ -1243,8 +1258,16 @@ function fit(){
 }
 new ResizeObserver(fit).observe(stage);
 fit();
-function loop(){
-  if(W){applyBrush(); if(!paused)step(); render(); if(frame%6===0||paused)updateRead(); if(frame%10===0)checkGuide();}
+function loop(now){
+  const dt=lastT?Math.min(now-lastT,100):0;lastT=now;
+  if(W){
+    applyBrush();
+    let n=0;
+    if(!paused){stepAcc+=dt*BASE_SPS*simSpeed/1000;n=Math.min(stepAcc|0,4);stepAcc-=n;if(stepAcc>4)stepAcc=0;}
+    else{n=stepReq;stepReq=0;}
+    for(let k=0;k<n;k++){step(); if(frame%10===0)checkGuide();}
+    render(); if(frame%6===0||paused)updateRead();
+  }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
