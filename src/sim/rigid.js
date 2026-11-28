@@ -306,10 +306,43 @@ function sideLevel(x, y0, y1) {
   }
   return null;
 }
+// Charge : poudres posées sur le corps, et liquides au-dessus du niveau extérieur (fond d'un récipient).
+// Plutôt qu'une force, la matière au repos posée dessus devient une masse ajoutée au corps, à sa position :
+// la gravité agit sur elle, elle participe à l'inertie, et l'énergie est conservée (une force extérieure
+// changeante, elle, pompait de l'énergie quand la poudre glissait : effet catapulte).
+function updateLoad(b, level) {
+  const tag = b.id + 1, t = b.rb.translation(), a = b.rb.rotation(), c = Math.cos(a), s = Math.sin(a);
+  let M = 0, mx = 0, my = 0;
+  const pts = [];
+  for (let k = 0; k < b.pw.length; k++) {
+    const i = b.pw[k], x = i % W, y = (i / W) | 0;
+    if (y === 0 || bodyMark[i - W] === tag) continue;
+    const wet = level !== null && y + .5 > level;
+    let j = i - W, m = 0, n = 0;
+    while (j >= 0 && n < 48) {
+      const tt = type[j], st = ST[tt];
+      if (vy[j] > .5) break;                        // matière encore en chute : pas portée
+      if (st === 2) m += DENS[tt] * AV;
+      else if (st === 3) { if (wet) break; m += DENS[tt] * AV; }
+      else break;
+      j -= W; n++;
+    }
+    if (m <= 0) continue;
+    // centre de la colonne, ramené dans le repère du corps
+    const wx = x + .5 - t.x, wy = y - n / 2 - t.y, lx = c * wx + s * wy, ly = -s * wx + c * wy;
+    M += m; mx += m * lx; my += m * ly; pts.push(m, lx, ly, n);
+  }
+  if (M > 0) { mx /= M; my /= M; }
+  const old = b.load || 0;
+  if (Math.abs(M - old) <= .05 * (old + b.rb.mass() * .2) && Math.hypot(mx - (b.lmx || 0), my - (b.lmy || 0)) < .5) return;
+  let I = 0;
+  for (let k = 0; k < pts.length; k += 4) { const m = pts[k], dx = pts[k + 1] - mx, dy = pts[k + 2] - my, n = pts[k + 3]; I += m * (dx * dx + dy * dy + n * n / 12); }
+  b.load = M; b.lmx = mx; b.lmy = my;
+  b.rb.setAdditionalMassProperties(M, { x: mx, y: my }, Math.max(I, 1e-3), M > old * 1.1 + .5);
+}
 function coupling(b) {
   b.rb.resetForces(false);
-  if (b.rb.isSleeping()) return false;
-  const tag = b.id + 1;
+  if (b.rb.isSleeping()) { if ((terrainTick + b.id) % 6 === 0) updateLoad(b, null); return false; }
   const p = { x: 0, y: 0 }, f = { x: 0, y: 0 };
   // niveau du liquide autour du corps
   const [ax0, ay0, ax1, ay1] = bodyAabb(b, 0);
@@ -336,22 +369,7 @@ function coupling(b) {
   }
   const wetFrac = b.count ? sub / b.count : 0;
   if (Math.abs(wetFrac - (b.wet || 0)) > .05) { b.wet = wetFrac; b.rb.setAngularDamping(.2 + 2.5 * wetFrac); }
-  // charge : poudres posées sur le corps, et liquides seulement au-dessus du niveau extérieur
-  // (fond d'un récipient) ; sous ce niveau, la poussée d'Archimède tient déjà compte de la pression.
-  for (let k = 0; k < b.pw.length; k++) {
-    const i = b.pw[k], x = i % W, y = (i / W) | 0;
-    if (y === 0 || bodyMark[i - W] === tag) continue;
-    const wet = nl && y + .5 > level;
-    let j = i - W, m = 0, n = 0;
-    while (j >= 0 && n < 48) {
-      const st = ST[type[j]];
-      if (st === 2) m += DENS[type[j]] * AV;
-      else if (st === 3) { if (wet) break; m += DENS[type[j]] * AV; }
-      else break;
-      j -= W; n++;
-    }
-    if (m > 0) { p.x = x + .5; p.y = y; f.x = 0; f.y = m * GRAV; b.rb.addForceAtPoint(f, p, false); }
-  }
+  updateLoad(b, nl ? level : null);
   return true;
 }
 
