@@ -87,6 +87,11 @@ Automate cellulaire. Une cellule représente un petit volume de matière, pas un
 - **Changements de phase :** à des seuils réels, avec chaleur latente exprimée en °C équivalents. Par exemple, l'eau a 80 pour la fusion et 540 pour la vaporisation.
 - **Carbone dans le fer :** il diffuse vite dans le liquide et lentement dans le solide. Le point de fusion vaut Tf = 1538 − 391·min(C/4,3 ; 1).
 
+### Pression
+
+- **Liquides (vases communicants).** Chaque masse de liquide connexe fait passer, à chaque pas, du liquide de sa surface libre au repos la plus haute vers sa case libre la plus basse, tant que l'écart dépasse une case. Les niveaux d'un tube en U s'égalisent ; une bulle (liquide au-dessus) n'est pas une case libre. La masse est conservée.
+- **Gaz (surpression et souffle).** Les réactions qui dégagent brutalement du gaz chaud (hydrogène, potassium, sodium et chlore, thermite, magnésium) déclarent le volume de gaz produit. Il s'ajoute à la poche de gaz qui entoure le foyer, bornée par les solides et les liquides : la surpression vaut volume ajouté / volume de la poche, s'égalise dans toute la poche et pousse chaque paroi mobile selon sa normale (1 atm sur une face de 10 × 10 cm). Elle décroît par pertes et retombe dès que la poche s'ouvre. Autour du foyer, un coup de souffle local repousse aussi la matière meuble et les objets proches.
+
 ### Chimie
 
 Les réactions se déclenchent par contact entre voisins, au-delà d'un seuil de température, avec une probabilité donnée et un effet thermique. Les stœchiométries sont simplifiées.
@@ -107,7 +112,7 @@ Chaque objet solide (cellules connexes de même identifiant : un trait de pincea
 1. **Relecture.** La grille rend au corps les cellules modifiées (température, carbone, type). Une cellule fondue, brûlée, rompue ou gommée est retirée ; si le corps se retrouve en plusieurs morceaux, chacun devient un corps séparé qui garde la vitesse de l'original.
 2. **Conversion.** Les nouveaux solides deviennent des corps. Un trait de pinceau en cours n'est converti qu'au relâchement ; s'il touche un corps de même matière, il s'y soude.
 3. **Terrain.** La paillasse et les poudres qui reposent sur elle par une colonne continue forment un terrain fixe (voxels Rapier, par blocs de 16 × 16, reconstruits seulement là où ils ont changé). Une poudre posée sur un objet pèse sur lui au lieu de le bloquer.
-4. **Couplage avec les fluides.** Ligne de flottaison mesurée de part et d'autre du corps ; poussée d'Archimède et traînée appliquées à chaque cellule immergée, à sa position réelle, ce qui donne le couple de redressement. La poudre au repos posée sur un corps, et le liquide au fond d'un récipient, deviennent une masse ajoutée au corps à leur position (masse, centre de gravité, inertie) : la gravité agit dessus et l'énergie est conservée. Une charge appliquée comme force extérieure pompait de l'énergie quand la poudre glissait (effet catapulte).
+4. **Couplage avec les fluides.** Ligne de flottaison mesurée de part et d'autre du corps ; poussée d'Archimède et traînée appliquées à chaque cellule immergée, à sa position réelle, ce qui donne le couple de redressement. La poudre au repos posée sur un corps, et le liquide au fond d'un récipient, deviennent une masse ajoutée au corps à leur position (masse, centre de gravité, inertie) : la gravité agit dessus et l'énergie est conservée. Une charge appliquée comme force extérieure pompait de l'énergie quand la poudre glissait (effet catapulte). L'air contenu dans la cavité d'un objet (cases vides bordées par lui à gauche, à droite et en dessous) déplace lui aussi du liquide tant qu'il n'est pas noyé : un bécher vide flotte, et la matière déplacée par un objet ne va jamais dans sa propre cavité.
 5. **Pas Rapier.** Gravité identique à celle des poudres, collisions entre objets avec détection continue, mise en sommeil des objets au repos.
 6. **Chocs.** Un matériau fragile (verre, glace, pierre, fonte) dont la vitesse change brutalement casse du côté de l'impact, d'autant plus que le choc est violent.
 7. **Retamponnage.** Un corps qui a bougé est effacé puis redessiné à sa nouvelle position et à son nouvel angle. La matière qu'il occupe (liquide, poudre, gaz) est repoussée vers la case libre la plus proche à travers le fluide : la masse est conservée et le niveau monte.
@@ -126,11 +131,11 @@ La simulation prépare à chaque image cinq textures de la taille de la grille :
 
 ## Limites connues (ce qui n'est « pas encore ça »)
 
-- **Couplage corps-fluides approché.** Une seule ligne de flottaison par corps ; l'air enfermé dans un récipient n'est pas compté, donc un bécher vide coule au lieu de flotter. La rupture au choc repose sur la variation de vitesse, pas sur une onde de contrainte.
+- **Couplage corps-fluides approché.** Une seule ligne de flottaison par corps. La rupture au choc repose sur la variation de vitesse, pas sur une onde de contrainte.
 - **Formes pixelisées en rotation.** Un corps tourné est redessiné sur la grille, avec l'aliasing que cela implique ; une soudure faite pendant qu'un corps bouge peut être perdue.
 - **Poudres et corps.** Une poudre au contact d'un objet est soit un appui fixe (si elle repose sur la paillasse), soit une charge ; elle ne pousse pas latéralement un objet enfoui.
 - **Modèle de flexion approché.** La poutre est calculée comme deux consoles partant des appuis : la rupture apparaît près des appuis, et le moment vaut environ deux fois celui d'une poutre encastrée.
-- **Pas de pression dans les fluides.** Pas de vases communicants, pas d'expansion des gaz à l'explosion.
+- **Pression simplifiée.** L'air n'est pas compressible : une branche fermée se remplit comme une branche ouverte. La surpression des gaz ne pousse que les objets, pas les liquides ni les poudres qui bordent la poche.
 - **Stœchiométrie et cinétique non conservées.** Ce sont des probabilités par contact, sans bilan de masse exact.
 - **Échelle incohérente.** Le labo de chimie et le banc de flexion partagent la même grille, alors que 10 cm par cellule ne convient pas pour un bécher.
 - **Rendu :** la mousse se comporte comme une poudre légère, la flamme du bec Bunsen reste petite et les flammes du potassium sont brèves. Pas d'ombres portées : la lumière des sources chaudes est diffuse.
@@ -139,12 +144,11 @@ La simulation prépare à chaque image cinq textures de la taille de la grille :
 ## Pistes pour la suite
 
 1. **Décrire les matières et les réactions dans des tables de données (JSON).** Une réaction se définirait par ses réactifs, sa condition, sa probabilité, sa variation de chaleur et ses produits, à la place des `switch` codés en dur.
-2. **Champ de pression** pour les liquides et les gaz : vases communicants, souffle des explosions qui projette les corps.
-3. **Électricité :** conducteurs, pile, électrolyse de l'eau (production de H₂ et O₂), effet Joule.
-4. **Nouvelles expériences guidées :** électrolyse, recristallisation du sel, distillation, combustion du fer, haut fourneau complet jusqu'à l'acier, levier ou catapulte avec les corps rigides.
-5. **Échelle par scène** (mm pour la chimie, cm pour les structures) et un affichage d'unités cohérent.
-6. **Performances :** simulation dans un Web Worker ; automate en compute shader WebGPU.
-7. **Fluides et solides unifiés (MLS-MPM sur WebGPU)** pour une vraie mécanique des fluides, au prix d'une réécriture du cœur.
+2. **Électricité :** conducteurs, pile, électrolyse de l'eau (production de H₂ et O₂), effet Joule.
+3. **Nouvelles expériences guidées :** électrolyse, recristallisation du sel, distillation, combustion du fer, haut fourneau complet jusqu'à l'acier, levier ou catapulte avec les corps rigides.
+4. **Échelle par scène** (mm pour la chimie, cm pour les structures) et un affichage d'unités cohérent.
+5. **Performances :** simulation dans un Web Worker ; automate en compute shader WebGPU.
+6. **Fluides et solides unifiés (MLS-MPM sur WebGPU)** pour une vraie mécanique des fluides, au prix d'une réécriture du cœur.
 
 ## Structure du code
 
@@ -159,6 +163,7 @@ La simulation prépare à chaque image cinq textures de la taille de la grille :
 | `src/sim/move.js`, `heat.js`, `chem.js` | mouvement des poudres, liquides et gaz ; chaleur et changements de phase ; chimie |
 | `src/sim/structure.js` | résistance des matériaux |
 | `src/sim/rigid.js` | corps rigides Rapier et couplage avec la grille |
+| `src/sim/pressure.js`, `src/sim/blast.js` | vases communicants ; surpression des gaz et souffle des explosions |
 | `src/sim/particles.js` | neutrons et étincelles |
 | `src/render/buffers.js`, `src/render/gl.js` | textures de la grille et rendu WebGL2 (repli 2D sans WebGL2) |
 | `src/scenes.js`, `src/experiments.js` | scènes, matériel, expériences guidées |

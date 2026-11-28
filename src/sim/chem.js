@@ -1,5 +1,6 @@
 // Réactions chimiques par contact entre voisins.
 import { H, W, aux, findAir, findN, heatTo, hotN, lat, q, setT, swap, temp, type } from '../grid.js';
+import { blast } from './blast.js';
 import { AL, BIC, BURN, CARB, CL2, CO2, COR, CU, DEBRIS, E, FE, FEL, FIRE, FOAM, FP, GLASS, GLASSL, GLYC, H2, H2O2, ICE, KI, LAVA, LI, MG, NA, NACL, NAOH, NX, NY, O2, OIL, ORE, OXI, POT, SAND, SMOKE, SO2, SOAP, SODA, ST, STEAM, STONE, SUL, TINT_OF, URA, VIN, WATER, WOOD, feTm } from '../materials.js';
 import { flags, found, tintSeen } from '../reactions.js';
 import { findOx, pushUp, trans, useOx } from './heat.js';
@@ -51,12 +52,12 @@ export const ALK={[LI]:{p:.03,h:20,ign:0,tint:1,sp:0},[NA]:{p:.08,h:80,ign:.04,t
 export function alkali(i,x,y,t){
   const a=ALK[t];
   let j=findN(x,y,CL2);
-  if(j>=0&&Math.random()<.15){setT(i,NACL,temp[i]+400,0,0);setT(j,FIRE,1400,0,2);spark(x,y,2);found('nacl');return;}
+  if(j>=0&&Math.random()<.15){setT(i,NACL,temp[i]+400,0,0);setT(j,FIRE,1400,0,2);spark(x,y,2);blast(x,y,.5);found('nacl');return;}
   j=findN(x,y,WATER); if(j<0)j=findN(x,y,VIN); if(j<0)j=findN(x,y,H2O2);
   if(j<0||Math.random()>a.p)return;
   q[i]-=.025;temp[i]=Math.min(temp[i]+a.h,1100);
   const e=findN(x,y,E);
-  if(e>=0){if(Math.random()<a.ign||temp[i]>560)setT(e,FIRE,1150,0,a.tint); else setT(e,H2,Math.max(temp[i],60),0,0);}
+  if(e>=0){if(Math.random()<a.ign||temp[i]>560){setT(e,FIRE,1150,0,a.tint);blast(x,y,a.h*.004);} else setT(e,H2,Math.max(temp[i],60),0,0);}
   else if(Math.random()<.3)setT(j,H2,Math.max(temp[i],60),0,0);
   if(a.sp&&Math.random()<a.sp)spark(x,y-1,3);
   const d=Math.random()<.5?1:-1,nx=x+d;
@@ -87,8 +88,8 @@ export function react(){
       case H2:
         if(T>560){
           let j=findN(x,y,O2);
-          if(j>=0){setT(i,STEAM,2200,0,0);q[j]-=1;temp[j]=Math.max(temp[j],1800); if(q[j]<=0)setT(j,E,temp[j],0,0); found('h2o'); if(Math.random()<.3&&y>0&&type[i-W]===E)setT(i-W,FIRE,1600,0,0);}
-          else{j=findAir(x,y,.1); if(j>=0){setT(i,FIRE,1500,0,0);q[j]-=.1;found('h2o');}}
+          if(j>=0){setT(i,STEAM,2200,0,0);blast(x,y,3);q[j]-=1;temp[j]=Math.max(temp[j],1800); if(q[j]<=0)setT(j,E,temp[j],0,0); found('h2o'); if(Math.random()<.3&&y>0&&type[i-W]===E)setT(i-W,FIRE,1600,0,0);}
+          else{j=findAir(x,y,.1); if(j>=0){setT(i,FIRE,1500,0,0);blast(x,y,2);q[j]-=.1;found('h2o');}}
         } break;
       case WOOD: wood(i,x,y); break;
       case NAOH:{const j=findN(x,y,WATER); if(j>=0){setT(i,SODA,T+35,0,0);setT(j,SODA,temp[j]+35,0,0);found('naoh');}} break;
@@ -107,12 +108,12 @@ export function react(){
       case NA: case POT: case LI: alkali(i,x,y,t); break;
       case MG:
         if(T>650&&Math.random()<.35){const j=findOx(x,y); if(j>=0){useOx(j,.05);q[i]-=.12;temp[i]=Math.max(T,2600);
-          const e=findN(x,y,E); if(e>=0)setT(e,FIRE,2600,0,6); if(Math.random()<.2)spark(x,y,1); heatTo(x,y,1700); found('mg');
+          const e=findN(x,y,E); if(e>=0)setT(e,FIRE,2600,0,6); if(Math.random()<.2)spark(x,y,1); blast(x,y,.15); heatTo(x,y,1700); found('mg');
           if(q[i]<=0)setT(i,OXI,2600,0,0);}}
         break;
       case AL:
         if(T>1400||hotN(x,y,1800)){const j=findN(x,y,ORE); if(j>=0){setT(i,OXI,2700,0,1);setT(j,FEL,2700,0,0); if(Math.random()<.5)spark(x,y,3); heatTo(x,y,1650);
-          const e=findN(x,y,E); if(e>=0)setT(e,FIRE,2400,0,0); found('thermite');}}
+          const e=findN(x,y,E); if(e>=0)setT(e,FIRE,2400,0,0); blast(x,y,.3); found('thermite');}}
         break;
       case SUL:
         if(T>250&&Math.random()<.05){const j=findAir(x,y,.1); if(j>=0){q[j]-=.1;setT(i,SO2,T+150,0,0);setT(j,FIRE,900,0,5);found('sulf');}}

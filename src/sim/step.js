@@ -7,6 +7,8 @@ import { react } from './chem.js';
 import { structure } from './structure.js';
 import { updateParticles } from './particles.js';
 import { rigidStep } from './rigid.js';
+import { pressure } from './pressure.js';
+import { processBlasts } from './blast.js';
 
 export function step() {
   tick();
@@ -22,5 +24,6 @@ export function step() {
       else if (s === 0) { const d = temp[i] - AMB; if (d > 4 || d < -4) gasMove(i, x, y, t); }
     }
   }
-  conduct(); react(); structure(); updateParticles();
+  pressure();
+  conduct(); react(); processBlasts(); structure(); updateParticles();
 }

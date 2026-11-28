@@ -3,6 +3,7 @@ import { H, N, W, aux, cher, curObj, dmg, flash, lat, newObj, obj, q, setT, temp
 import { AL, AMB, BENCH, BURN, CARB, CD, E, FE, GLASS, H2, H2O2, KI, LEST, MG, O2, ORE, POT, SAND, ST, STONE, URA, WATER, WOOD, fr } from './materials.js';
 import { clearParticles } from './sim/particles.js';
 import { clearBodies } from './sim/rigid.js';
+import { clearBlast } from './sim/blast.js';
 export const FLOOR=4;
 export function rect(x0,y0,x1,y1,t,T=AMB,qq=t===E?.21:0,a=0){
   const id=newObj();
@@ -14,7 +15,7 @@ export function countIn(z,t){let n=0;for(let y=z[3];y<=z[2];y++)for(let x=z[0];x
 export function countAll(t){let n=0;for(let i=0;i<N;i++)if(type[i]===t)n++;return n;}
 export const area=z=>(z[1]-z[0]+1)*(z[2]-z[3]+1);
 export function burnerOn(){for(let i=0;i<N;i++)if(type[i]===BURN&&aux[i]===1)return true;return false;}
-export function clearAll(){type.fill(E);temp.fill(AMB);vy.fill(0);q.fill(.21);lat.fill(0);dmg.fill(0);aux.fill(0);flash.fill(0);cher.fill(0);clearParticles();clearBodies();}
+export function clearAll(){type.fill(E);temp.fill(AMB);vy.fill(0);q.fill(.21);lat.fill(0);dmg.fill(0);aux.fill(0);flash.fill(0);cher.fill(0);clearParticles();clearBodies();clearBlast();}
 export function floor(){rect(0,H-FLOOR,W-1,H-1,BENCH);}
 export function beaker(cx,yb,w,h){newObj();const x0=cx-(w>>1),x1=x0+w;for(let x=x0;x<=x1;x++)put(x,yb,GLASS);for(let y=yb-h;y<yb;y++){put(x0,y,GLASS);put(x1,y,GLASS);} put(x0-1,yb-h,GLASS);put(x1+1,yb-h,GLASS);return[x0+1,x1-1,yb-1,yb-h+1];}
 export function burner(cx,yb,on=true){newObj();for(let x=cx-3;x<=cx+3;x++){put(x,yb,BURN);put(x,yb-1,BURN);} for(let y=yb-9;y<=yb-2;y++){put(cx-1,y,BURN);put(cx,y,BURN);} [cx-1,cx].forEach(x=>{if(x<0||x>=W||yb-9<0)return;const i=(yb-9)*W+x; if(type[i]===BURN)aux[i]=on?1:2;});}

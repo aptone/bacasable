@@ -86,7 +86,7 @@ function makeBody(lw, lh, tx, ty, angle, objId) {
     pw: [], pl: [],                // couples (cellule de la grille, cellule locale) actuellement tamponnés
     rb: world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(tx, ty).setRotation(angle)
       .setCcdEnabled(true).setLinearDamping(.05).setAngularDamping(.2)),
-    colliders: [], sx: tx, sy: ty, sa: angle, pv: { x: 0, y: 0 }, load: 0, count: 0, minImpact: 0,
+    colliders: [], cav: [], sx: tx, sy: ty, sa: angle, pv: { x: 0, y: 0 }, load: 0, count: 0, minImpact: 0,
   };
   bodies[id] = b;
   return b;
@@ -112,6 +112,17 @@ function buildColliders(b) {
     const lim = impactLimit(t, qq); if (lim && (!minImp || lim < minImp)) minImp = lim;
   }
   b.count = count; b.minImpact = minImp;
+  // Cavité : cases vides bordées par le corps à gauche, à droite et en dessous (l'intérieur d'un bécher).
+  // Tant qu'elle n'est pas noyée, l'air qu'elle contient déplace du liquide : un récipient vide flotte.
+  const cav = [];
+  for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+    const l = y * lw + x; if (lt[l]) continue;
+    let a = x - 1; while (a >= 0 && !lt[y * lw + a]) a--;
+    let c = x + 1; while (c < lw && !lt[y * lw + c]) c++;
+    let d = y + 1; while (d < lh && !lt[d * lw + x]) d++;
+    if (a >= 0 && c < lw && d < lh) cav.push(x, y);
+  }
+  b.cav = cav;
 }
 
 // Crée un corps à partir de cellules de la grille alignées sur les axes (angle nul).
@@ -366,6 +377,16 @@ function coupling(b) {
       f.x = -drag * fr * v.x; f.y = -rhoL * GRAV * fr - drag * fr * v.y;
       b.rb.addForceAtPoint(f, p, false);
     }
+    // air contenu dans la cavité, sous la ligne de flottaison et pas encore envahi par le liquide
+    const cav = b.cav;
+    for (let k = 0; k < cav.length; k += 2) {
+      const px = cav[k] + .5, py = cav[k + 1] + .5, wx = t.x + c * px - s * py, wy = t.y + s * px + c * py;
+      const fr = Math.min(Math.max(wy + .5 - level, 0), 1); if (!fr) continue;
+      const gx = Math.floor(wx), gy = Math.floor(wy); if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue;
+      const g = gy * W + gx; if (isLiq(type[g]) || bodyMark[g]) continue;
+      p.x = wx; p.y = wy; f.x = 0; f.y = -rhoL * GRAV * fr;
+      b.rb.addForceAtPoint(f, p, false);
+    }
   }
   const wetFrac = b.count ? sub / b.count : 0;
   if (Math.abs(wetFrac - (b.wet || 0)) > .05) { b.wet = wetFrac; b.rb.setAngularDamping(.2 + 2.5 * wetFrac); }
@@ -416,7 +437,7 @@ function displace(i) {
       const j = ny * W + nx; if (vis[j] === visGen) continue; vis[j] = visGen;
       if (freeFor(j)) { moveCell(i, j); return true; }
       const sj = ST[type[j]];
-      if (!bodyMark[j] && (claim[j] || sj === 2 || sj === 3 || sj === 4)) bfs[tail++] = j;
+      if (!bodyMark[j] && (claim[j] === 1 || ((sj === 2 || sj === 3 || sj === 4) && !claim[j]))) bfs[tail++] = j;
     }
   }
   return false;
@@ -435,6 +456,13 @@ function stamp(b) {
       if (ST[type[i]] === 1 && !bodyMark[i]) continue;          // paillasse ou trait en cours
       tw.push(i); tl.push(l); claim[i] = 1;
     }
+  // la cavité du corps (intérieur d'un récipient) n'accueille pas la matière déplacée
+  const cw = [];
+  for (let k = 0; k < b.cav.length; k += 2) {
+    const px = b.cav[k] + .5, py = b.cav[k + 1] + .5, gx = Math.floor(t.x + c * px - s * py), gy = Math.floor(t.y + s * px + c * py);
+    if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue;
+    const g = gy * W + gx; if (!claim[g]) { claim[g] = 2; cw.push(g); }
+  }
   for (let k = 0; k < tw.length; k++) {
     const i = tw[k], l = tl[k];
     if (type[i] !== 0 && ST[type[i]] !== 1) displace(i);
@@ -442,6 +470,7 @@ function stamp(b) {
     obj[i] = b.objId; bodyMark[i] = tag; vy[i] = 0;
   }
   for (const i of tw) claim[i] = 0;
+  for (const i of cw) claim[i] = 0;
   b.pw = tw; b.pl = tl; b.sx = t.x; b.sy = t.y; b.sa = a;
 }
 function moved(b) {
@@ -479,6 +508,27 @@ export function rigidStats() {
   let n = 0, awake = 0;
   for (const b of bodies) if (b) { n++; if (!b.rb.isSleeping()) awake++; }
   return { n, awake };
+}
+
+// Souffle d'une explosion : impulsion radiale sur chaque corps à portée, appliquée à sa cellule la plus proche.
+const BLAST_K = 1500;
+export function blastBodies(cx, cy, E, R) {
+  for (const b of bodies) {
+    if (!b) continue;
+    const [x0, y0, x1, y1] = bodyAabb(b, R);
+    if (cx < x0 || cx > x1 || cy < y0 || cy > y1) continue;
+    let best = 1e9, bx = 0, by = 0;
+    for (const i of b.pw) { const x = i % W + .5, y = ((i / W) | 0) + .5, d = Math.hypot(x - cx, y - cy); if (d < best) { best = d; bx = x; by = y; } }
+    if (best >= R) continue;
+    const d = Math.max(best, 1), f = 1 - best / R, J = BLAST_K * E * f * f;
+    b.rb.applyImpulseAtPoint({ x: (bx - cx) / d * J, y: (by - cy) / d * J }, { x: bx, y: by }, true);
+  }
+}
+
+// Impulsion de pression sur une face d'un corps (voir blast.js).
+export function pressBody(id, x, y, jx, jy) {
+  const b = bodies[id]; if (!b) return;
+  b.rb.applyImpulseAtPoint({ x: jx, y: jy }, { x, y }, true);
 }
 
 // Pousse les corps sous le pinceau (outil « main »).

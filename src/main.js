@@ -2,6 +2,8 @@
 import './style.css';
 import { W, H, frame, alloc, N } from './grid.js';
 import { allocStructure } from './sim/structure.js';
+import { allocPressure } from './sim/pressure.js';
+import { allocBlast } from './sim/blast.js';
 import { initRigid, allocRigid, SPS, rigidStats, bodies, pokeAt } from './sim/rigid.js';
 import * as grid from './grid.js';
 import { step } from './sim/step.js';
@@ -19,7 +21,7 @@ function fit() {
   if (!W) {
     const cell = Math.max(3, Math.round(Math.sqrt(aw * ah / 14000)));
     alloc(Math.min(280, Math.max(70, Math.floor(aw / cell))), Math.min(220, Math.max(80, Math.floor(ah / cell))));
-    allocStructure(N); allocRigid(); sizeRender();
+    allocStructure(N); allocPressure(); allocBlast(); allocRigid(); sizeRender();
     buildPt(); renderTools(); loadScene('paillasse');
   }
   const s = Math.min(aw / W, ah / H), cw = Math.floor(W * s), ch = Math.floor(H * s), dpr = Math.min(2, window.devicePixelRatio || 1);
