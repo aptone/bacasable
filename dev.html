@@ -46,6 +46,7 @@
       <button class="ctrl" id="pause" aria-pressed="false">Pause</button>
       <button class="ctrl" id="stepBtn" title="Un pas (touche N)">Pas ▸</button>
       <button class="ctrl" id="clear">Vider</button>
+      <button class="ctrl primary" id="openSynth">Synthèse</button>
       <button class="ctrl primary" id="openExp">Expériences</button>
       <button class="ctrl primary" id="openCarnet">Carnet</button>
     </div>
@@ -55,7 +56,16 @@
 <div class="sheet" id="ptSheet" hidden>
   <div class="sheet-in" role="dialog" aria-labelledby="ptTitle">
     <div class="sheet-h"><h2 id="ptTitle">Tableau périodique</h2><button class="ctrl" id="closePt">Fermer</button></div>
-    <div class="sheet-b"><div class="pt" id="pt"></div><div class="ptkey" id="ptkey"></div><div class="ptinfo" id="ptinfo">Touchez un élément actif pour le prendre en main.</div></div>
+    <div class="sheet-b"><div class="pt" id="pt"></div><div class="ptkey" id="ptkey"></div><div class="ptinfo" id="ptinfo">Survolez un élément pour lire sa fiche, touchez-le pour le prendre en main. Les éléments radioactifs sont soulignés.</div></div>
+  </div>
+</div>
+<div class="sheet" id="synSheet" hidden>
+  <div class="sheet-in wide" role="dialog" aria-labelledby="synTitle">
+    <div class="sheet-h"><h2 id="synTitle">Atelier de synthèse</h2><button class="ctrl" id="closeSynth">Fermer</button></div>
+    <div class="sheet-b">
+      <div class="syn-top"><div class="pt mini" id="synPt"></div><div class="syn-side"><div class="syn-tray" id="synTray"></div><div class="syn-res" id="synRes"></div></div></div>
+      <h3>Catalogue</h3><div id="synBook"></div>
+    </div>
   </div>
 </div>
 <div class="sheet" id="xSheet" hidden>

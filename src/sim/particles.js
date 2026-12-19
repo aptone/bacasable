@@ -1,6 +1,6 @@
 // Particules suivies une à une : neutrons (rapides et lents) et étincelles.
 import { H, W, cher, flash, frame, q, setT, temp, type } from '../grid.js';
-import { CARB, CD, COR, E, FP, H2O2, ST, URA, VIN, WATER } from '../materials.js';
+import { ABSN, CARB, CD, COR, E, FISS, FP, H2O2, ST, URA, VIN, WATER } from '../materials.js';
 import { found } from '../reactions.js';
 export const PM=3000,pxA=new Float32Array(PM),pyA=new Float32Array(PM),pvx=new Float32Array(PM),pvy=new Float32Array(PM),plife=new Float32Array(PM),pk=new Uint8Array(PM);
 export let pn=0,nNeut=0,fissions=0,fisRate=0,fisWin=0;
@@ -36,8 +36,9 @@ export function updateParticles(){
         if(cx<0||cy<0||cx>=W||cy>=H){dead=true;break;}
         const i=cy*W+cx; if(i===last)continue; last=i;
         const t=type[i];
-        if(t===URA||t===COR){const dop=1/(1+Math.max(0,temp[i]-20)/700); if(Math.random()<(fast?.03:.26)*dop){fission(i,cx,cy);dead=true;break;} if(Math.random()<.004){dead=true;break;}}
+        if(t===URA||t===COR||FISS[t]){const dop=1/(1+Math.max(0,temp[i]-20)/700); if(Math.random()<(fast?.03:.26)*dop*(FISS[t]?1.4:1)){fission(i,cx,cy);dead=true;break;} if(Math.random()<.004){dead=true;break;}}
         else if(t===CD){if(Math.random()<(fast?.12:.6)){dead=true;break;}}
+        else if(ABSN[t]){if(Math.random()<(fast?ABSN[t]*.2:ABSN[t])){dead=true;break;}}
         else if(t===WATER||t===H2O2||t===VIN){
           if(fast){cher[i]=Math.min(cher[i]+.18,.7); if(Math.random()<.12){pk[n]=2;const a=Math.random()*6.283;pvx[n]=Math.cos(a)*.8;pvy[n]=Math.sin(a)*.8;break;}}
           else if(Math.random()<.05){const a=Math.random()*6.283;pvx[n]=Math.cos(a)*.8;pvy[n]=Math.sin(a)*.8;break;}

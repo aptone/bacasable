@@ -81,8 +81,8 @@ function makeBody(lw, lh, tx, ty, angle, objId) {
   const n = lw * lh;
   const b = {
     id, objId, lw, lh,
-    lt: new Uint8Array(n), lT: new Float32Array(n), lq: new Float32Array(n), llat: new Float32Array(n),
-    ldmg: new Float32Array(n), laux: new Uint8Array(n), lsh: new Uint8Array(n),
+    lt: new Uint16Array(n), lT: new Float32Array(n), lq: new Float32Array(n), llat: new Float32Array(n),
+    ldmg: new Float32Array(n), laux: new Uint16Array(n), lsh: new Uint8Array(n),
     pw: [], pl: [],                // couples (cellule de la grille, cellule locale) actuellement tamponnés
     rb: world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(tx, ty).setRotation(angle)
       .setCcdEnabled(true).setLinearDamping(.05).setAngularDamping(.2)),

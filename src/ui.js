@@ -1,21 +1,33 @@
 // Interface : barre d'outils, vues, scènes, vitesse, tableau périodique, carnet.
-import { CATC, CATN, ELEM, SYMS, ptPos } from './elements.js';
+import { CATC, CATN, ELEM, FAV, SYMS, elemLine, ptPos } from './elements.js';
+import { ALLOYS, C, ELPH } from './chem/registry.js';
 import { closeX, stopGuide } from './experiments.js';
 import { hooks } from './hooks.js';
 import { BIC, CO2, COL, FE, FE_COL, FIRE, GLASS, H2O2, ICE, KI, LAVA, LEST, NACL, NAOH, OIL, ORE, SAND, STONE, VIN, WATER, WOOD, feCls } from './materials.js';
 import { CH, RX, flags } from './reactions.js';
 import { setViewMode, viewMode } from './render/gl.js';
 import { SCENES, clearAll, floor } from './scenes.js';
-export const ELEM_TOOLS=Object.entries(ELEM).map(([z,e])=>({t:e.t,q:e.q,l:e.n,sym:SYMS[z-1],z:+z,chip:CATC[e.c]}));
+const elTool=z=>{const e=ELEM[z];return{t:e.t,q:e.q,l:e.n,sym:SYMS[z-1],z,chip:CATC[e.c]};};
+export const ELEM_TOOLS=FAV.map(elTool);
+// ajoute un élément à la barre (s'il n'y est pas) et renvoie son outil
+export function elemTool(z){let it=ELEM_TOOLS.find(t=>t.z===z); if(!it){it=elTool(z);ELEM_TOOLS.push(it);CATS[0][1].push(it);} return it;}
+const AL_=id=>{const a=ALLOYS.find(a=>a.id===id);return a.t;};
 
 export const CATS=[
  ['Éléments',[{k:'table',l:'Tableau périodique',c:'#5cc8ff'},...ELEM_TOOLS]],
- ['Composés',[{t:WATER,l:'Eau'},{t:H2O2,l:'Eau oxygénée colorée',foam:true},{t:KI,l:'Iodure de potassium KI'},{t:BIC,l:'Bicarbonate'},{t:VIN,l:'Vinaigre'},{t:ORE,l:'Rouille Fe₂O₃'},{t:NAOH,l:'Soude caustique NaOH'},{t:NACL,l:'Sel NaCl'},{t:CO2,l:'CO₂'},{t:OIL,l:'Huile'}]],
- ['Matériaux',[{t:SAND,l:'Sable'},{t:STONE,l:'Pierre'},{t:WOOD,l:'Bois'},{t:ICE,l:'Glace'},{t:LAVA,l:'Lave'},{t:FIRE,l:'Feu'},{t:FE,l:'Acier 0,4 % C',q:.4},{t:FE,l:'Fonte 4 % C',q:4},{t:GLASS,l:'Verre'}]],
+ ['Composés',[{t:WATER,l:'Eau'},{t:H2O2,l:'Eau oxygénée colorée',foam:true},{t:KI,l:'Iodure de potassium KI'},{t:BIC,l:'Bicarbonate'},{t:VIN,l:'Vinaigre'},{t:ORE,l:'Rouille Fe₂O₃'},{t:NAOH,l:'Soude caustique NaOH'},{t:NACL,l:'Sel NaCl'},{t:CO2,l:'CO₂'},{t:OIL,l:'Huile'},
+   {t:C['x:hcl'],l:'Acide chlorhydrique'},{t:C.H2SO4,l:'Acide sulfurique'},{t:C.HNO3,l:'Acide nitrique'},{t:C['x:regale'],l:'Eau régale'},
+   {t:C.NH3,l:'Ammoniac NH₃'},{t:C.HCl,l:"Chlorure d'hydrogène HCl"},{t:C['x:nh3aq'],l:'Ammoniaque'},{t:C.CH4,l:'Méthane'},{t:C.C2H6O,l:'Éthanol'},
+   {t:C['C12H22O11'],l:'Sucre'},{t:C.CaCO3,l:'Calcaire CaCO₃'},{t:C.CaO,l:'Chaux vive CaO'},{t:C['CuSO4·5H2O'],l:'Sulfate de cuivre'},
+   {t:C.KNO3,l:'Salpêtre KNO₃'},{t:C.KMnO4,l:'Permanganate KMnO₄'},{t:C.MnO2,l:'Dioxyde de manganèse'},{t:C.HgO,l:'Oxyde de mercure'}]],
+ ['Matériaux',[{t:SAND,l:'Sable'},{t:STONE,l:'Pierre'},{t:WOOD,l:'Bois'},{t:ICE,l:'Glace'},{t:LAVA,l:'Lave'},{t:FIRE,l:'Feu'},{t:FE,l:'Acier 0,4 % C',q:.4},{t:FE,l:'Fonte 4 % C',q:4},{t:GLASS,l:'Verre'},
+   {t:AL_('bronze'),l:'Bronze'},{t:AL_('laiton'),l:'Laiton'},{t:AL_('inox'),l:'Inox'},{t:AL_('soudure'),l:'Soudure'},{t:AL_('galinstan'),l:'Galinstan'},
+   {t:C['x:ciment'],l:'Ciment'},{t:C.CaSO4,l:'Plâtre'},{t:C['x:poudre'],l:'Poudre noire'},{t:ELPH[7].l,l:'Azote liquide'}]],
  ['Matériel',[{k:'stamp',s:'beaker',l:'Bécher',c:'#bfe3f0'},{k:'stamp',s:'bigbeaker',l:'Grand bécher',c:'#bfe3f0'},{k:'stamp',s:'burner',l:'Bec Bunsen',c:'#c8a856'},{k:'stamp',s:'tripod',l:'Trépied',c:'#8a96a8'},{t:LEST,l:'Lest 100 kg',q:100},{t:LEST,l:'Lest 1 t',q:1000}]],
+ ['Créations',[{k:'synth',l:'Atelier de synthèse',c:'#ffd36a'}]],
  ['Outils',[{k:'hand',l:'Main',c:'#e8d2b0'},{k:'spark',l:'Étincelle',c:'#fff3b0'},{k:'heat',l:'Chauffer',c:'#ff5a2a'},{k:'cool',l:'Refroidir',c:'#5ac8ff'},{k:'stir',l:'Agitateur',c:'#c9d3e0'},{k:'valve',l:'Robinet du bec',c:'#c8a856'},{k:'neutron',l:'Source de neutrons',c:'#9fe0ff'},{k:'erase',l:'Gomme',c:'#2a2f3a'}]]
 ];
-export const PLACE_T={[ICE]:-15,[LAVA]:1250,[FIRE]:950};
+export const PLACE_T={[ICE]:-15,[LAVA]:1250,[FIRE]:950,[ELPH[7].l]:-197};
 export let tool=ELEM_TOOLS.find(t=>t.z===11),catIdx=0,brush=3,paused=false;
 export const catsEl=document.getElementById('cats'),toolsEl=document.getElementById('tools');
 export function swatch(it){
@@ -33,11 +45,12 @@ export function renderTools(){
     const b=document.createElement('button');b.type='button';b.id=`tool-${catIdx}-${k}`;
     b.innerHTML=it.sym?`<span class="sym" style="--chip:${it.chip}">${it.sym}</span>${it.l}`:`<span class="sw" style="background:${swatch(it)}"></span>${it.l}`;
     b.setAttribute('aria-pressed',String(it===tool));
-    b.onclick=()=>{if(it.k==='table'){openPt();return;} tool=it;renderTools(); if(it.z)toast(elemInfo(it.z),4500);};
+    b.onclick=()=>{if(it.k==='table'){openPt();return;} if(it.k==='synth'){hooks.openSynth();return;} tool=it;renderTools(); if(it.z)toast(elemInfo(it.z),4500);};
     toolsEl.appendChild(b);
   });
 }
 export function elemInfo(z){const e=ELEM[z];return `${e.n} (${SYMS[z-1]}, Z = ${z}, ${e.m} u) : ${e.i}`;}
+export function elemCard(z){const e=ELEM[z];return `<b>${e.n}</b> <span class="ptz">${SYMS[z-1]} · Z = ${z} · ${e.m} u</span><br><span class="ptp">${elemLine(z)}</span><br>${e.i}`;}
 export const brushEl=document.getElementById('brush'),brushOut=document.getElementById('brushOut');
 brushEl.oninput=()=>{brush=+brushEl.value;brushOut.textContent=brush;};
 export const viewEl=document.getElementById('view'),legend=document.getElementById('legend'),legBar=document.getElementById('legBar'),legTxt=document.getElementById('legTxt');
@@ -78,18 +91,22 @@ hooks.toast=toast;
 hooks.onFound=()=>{if(!sheet.hidden)renderCarnet();};
 
 // tableau périodique
-export const ptSheet=document.getElementById('ptSheet'),ptEl=document.getElementById('pt'),ptInfo=document.getElementById('ptinfo');
-export function buildPt(){
+export function ptGrid(){
   let h='';
   for(let z=1;z<=118;z++){const[r,c]=ptPos(z),e=ELEM[z],row=r>=9?r+1:r;
-    h+=`<button type="button" style="grid-row:${row};grid-column:${c}${e?';--chip:'+CATC[e.c]:''}" class="${e?'on':''}" data-z="${z}" ${e?'':'disabled'} title="${e?e.n:SYMS[z-1]}">${SYMS[z-1]}<small>${z}</small></button>`;}
-  h+='<div class="gap" style="grid-row:8"></div>';
+    h+=`<button type="button" style="grid-row:${row};grid-column:${c};--chip:${CATC[e.c]}" class="on${e.d.rad?' rad':''}" data-z="${z}" title="${e.n}">${SYMS[z-1]}<small>${z}</small></button>`;}
+  return h+'<div class="gap" style="grid-row:8"></div>';
+}
+export const ptSheet=document.getElementById('ptSheet'),ptEl=document.getElementById('pt'),ptInfo=document.getElementById('ptinfo');
+export function buildPt(){
+  const h=ptGrid();
   ptEl.innerHTML=h;
   document.getElementById('ptkey').innerHTML=Object.entries(CATN).map(([k,n])=>`<span><i style="background:${CATC[k]}"></i>${n}</span>`).join('');
   ptEl.querySelectorAll('button.on').forEach(b=>{
     const z=+b.dataset.z;
-    b.onmouseenter=()=>{ptInfo.innerHTML=`<b>${ELEM[z].n}</b> · ${ELEM[z].i}`;};
-    b.onclick=()=>{tool=ELEM_TOOLS.find(t=>t.z===z);catIdx=0;renderTools();closePt();toast(elemInfo(z),5000);};
+    b.onmouseenter=()=>{ptInfo.innerHTML=elemCard(z);};
+    b.onfocus=b.onmouseenter;
+    b.onclick=()=>{tool=elemTool(z);catIdx=0;renderTools();closePt();toast(elemInfo(z),5000);};
   });
 }
 export function openPt(){ptSheet.hidden=false;}

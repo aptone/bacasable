@@ -5,6 +5,10 @@ import { AL, BIC, BURN, CARB, CL2, CO2, COR, CU, DEBRIS, E, FE, FEL, FIRE, FOAM,
 import { flags, found, tintSeen } from '../reactions.js';
 import { findOx, pushUp, trans, useOx } from './heat.js';
 import { neutron, spark } from './particles.js';
+import { genchem, sulfide, catalN } from './genchem.js';
+import { ELPH, saltOf } from '../chem/registry.js';
+import { ZOF } from '../materials.js';
+import { GEN } from '../materials.js';
 export function steelCheck(i){const c=q[i]; if(c>2.1)found('fonte'); else if(c>=0.02&&flags.ld)found('acier');}
 export function ferrous(i,x,y,t){
   const Tm=feTm(q[i]);
@@ -49,15 +53,17 @@ export function debris(i,x,y){
   else if(s===WOOD&&T>300){const j=findAir(x,y,.1); if(j>=0&&Math.random()<.05){setT(i,FIRE,Math.max(T,900),0,0);q[j]-=.02;}}
 }
 export const ALK={[LI]:{p:.03,h:20,ign:0,tint:1,sp:0},[NA]:{p:.08,h:80,ign:.04,tint:2,sp:.03},[POT]:{p:.2,h:220,ign:.65,tint:3,sp:.25}};
+// rubidium, césium, francium : encore plus violents (toutes leurs phases)
+for(const [z,a] of [[37,{p:.35,h:300,ign:.9,tint:8,sp:.35,bl:.6}],[55,{p:.5,h:400,ign:1,tint:9,sp:.5,bl:1.2}],[87,{p:.5,h:400,ign:1,tint:8,sp:.5,bl:1.2}]]){for(const t of [ELPH[z].s,ELPH[z].l])if(t)ALK[t]=a;}
 export function alkali(i,x,y,t){
   const a=ALK[t];
   let j=findN(x,y,CL2);
-  if(j>=0&&Math.random()<.15){setT(i,NACL,temp[i]+400,0,0);setT(j,FIRE,1400,0,2);spark(x,y,2);blast(x,y,.5);found('nacl');return;}
+  if(j>=0&&Math.random()<.15){setT(i,t===NA?NACL:saltOf(ZOF[t],'Cl'),temp[i]+400,0,0);setT(j,FIRE,1400,0,2);spark(x,y,2);blast(x,y,.5);found('nacl');return;}
   j=findN(x,y,WATER); if(j<0)j=findN(x,y,VIN); if(j<0)j=findN(x,y,H2O2);
   if(j<0||Math.random()>a.p)return;
   q[i]-=.025;temp[i]=Math.min(temp[i]+a.h,1100);
   const e=findN(x,y,E);
-  if(e>=0){if(Math.random()<a.ign||temp[i]>560){setT(e,FIRE,1150,0,a.tint);blast(x,y,a.h*.004);} else setT(e,H2,Math.max(temp[i],60),0,0);}
+  if(e>=0){if(Math.random()<a.ign||temp[i]>560){setT(e,FIRE,1150,0,a.tint);blast(x,y,a.bl??a.h*.004);} else setT(e,H2,Math.max(temp[i],60),0,0);}
   else if(Math.random()<.3)setT(j,H2,Math.max(temp[i],60),0,0);
   if(a.sp&&Math.random()<a.sp)spark(x,y-1,3);
   const d=Math.random()<.5?1:-1,nx=x+d;
@@ -109,17 +115,19 @@ export function react(){
       case MG:
         if(T>650&&Math.random()<.35){const j=findOx(x,y); if(j>=0){useOx(j,.05);q[i]-=.12;temp[i]=Math.max(T,2600);
           const e=findN(x,y,E); if(e>=0)setT(e,FIRE,2600,0,6); if(Math.random()<.2)spark(x,y,1); blast(x,y,.15); heatTo(x,y,1700); found('mg');
-          if(q[i]<=0)setT(i,OXI,2600,0,0);}}
+          if(q[i]<=0)setT(i,OXI,2600,0,0);}
+          else{const k=findN(x,y,CO2); if(k>=0){setT(k,CARB,2000,1,0);q[i]-=.12;temp[i]=Math.max(T,2400);const e=findN(x,y,E); if(e>=0)setT(e,FIRE,2400,0,6); found('mgco2'); if(q[i]<=0)setT(i,OXI,2400,0,0);}}}
         break;
       case AL:
         if(T>1400||hotN(x,y,1800)){const j=findN(x,y,ORE); if(j>=0){setT(i,OXI,2700,0,1);setT(j,FEL,2700,0,0); if(Math.random()<.5)spark(x,y,3); heatTo(x,y,1650);
           const e=findN(x,y,E); if(e>=0)setT(e,FIRE,2400,0,0); blast(x,y,.3); found('thermite');}}
         break;
       case SUL:
+        if(sulfide(i,x,y))break;
         if(T>250&&Math.random()<.05){const j=findAir(x,y,.1); if(j>=0){q[j]-=.1;setT(i,SO2,T+150,0,0);setT(j,FIRE,900,0,5);found('sulf');}}
         break;
       case H2O2:{
-        let p=findN(x,y,KI)>=0?.5:(findN(x,y,FOAM)>=0?.25:0); if(T>70)p+=.02;
+        let p=findN(x,y,KI)>=0||catalN(x,y)?.5:(findN(x,y,FOAM)>=0?.25:0); if(T>70)p+=.02;
         if(Math.random()<p+2e-5){const c=aux[i];setT(i,FOAM,T+6,0,c);
           for(let s=0;s<2;s++){if(!pushUp(i,FOAM,T+6,c)){const e=findN(x,y,E); if(e>=0)setT(e,FOAM,T+6,0,c);}}
           found('ele');}
@@ -139,6 +147,7 @@ export function react(){
           if(type[j]===E||type[j]===FIRE){if(Math.random()<.85)setT(j,FIRE,1500,0,7);}
           else{temp[j]=Math.min(temp[j]+40,1300); for(const k of [j-1,j+1,j-W]){if(k>=0&&(type[k]===E||type[k]===FIRE)&&Math.random()<.5)setT(k,FIRE,1500,0,7);}}
         } break;
+      default: if(ALK[t])alkali(i,x,y,t); if(GEN[t]&&type[i]===t)genchem(i,x,y,t);
     }
   }
   if(uPick>=0&&Math.random()<uCount*4e-5)neutron(uPick%W,(uPick/W)|0);

@@ -2,4 +2,5 @@
 export const hooks = {
   toast(_msg, _ms) {},
   onFound(_id) {},
+  openSynth() {},
 };

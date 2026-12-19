@@ -14,9 +14,9 @@ export function tick() { frame++; }
 
 export function alloc(w, h) {
   W = w; H = h; N = w * h;
-  type = new Uint8Array(N); temp = new Float32Array(N).fill(AMB); vy = new Float32Array(N);
+  type = new Uint16Array(N); temp = new Float32Array(N).fill(AMB); vy = new Float32Array(N);
   shade = new Uint8Array(N); stamp = new Uint32Array(N); q = new Float32Array(N).fill(.21);
-  lat = new Float32Array(N); dmg = new Float32Array(N); aux = new Uint8Array(N);
+  lat = new Float32Array(N); dmg = new Float32Array(N); aux = new Uint16Array(N);
   flash = new Float32Array(N); cher = new Float32Array(N); obj = new Uint32Array(N);
   bodyMark = new Int32Array(N);
   for (let i = 0; i < N; i++) shade[i] = Math.random() * 255 | 0;

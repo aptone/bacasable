@@ -25,7 +25,7 @@ export function paint(cx,cy){
     else if(tool.t!==undefined){
       const cur=type[i]; if(cur!==E&&!(ST[cur]===4&&ST[tool.t]!==4))continue;
       const s=ST[tool.t]; if(s!==1&&Math.random()>.55)continue;
-      setT(i,tool.t,PLACE_T[tool.t]??AMB,tool.q??0,tool.foam?foamColor:0);
+      setT(i,tool.t,PLACE_T[tool.t]??AMB,tool.q??0,tool.foam?foamColor:(tool.a??0));
       if(s===1){obj[i]=strokeObj; // soudure avec la même matière déjà en place
         for(let k=0;k<4;k++){const nx=x+NX[k];if(nx<0||nx>=W)continue;const j=i+NX[k]+NY[k]*W;if(j<0||j>=N)continue;
           if(type[j]===tool.t&&obj[j]!==strokeObj){const old=obj[j];for(let m=0;m<N;m++)if(obj[m]===old&&ST[type[m]]===1)obj[m]=strokeObj;}}}

@@ -5,7 +5,7 @@
 //   gas : gaz et flammes en alpha prémultiplié, flous
 //   aux : r occupation (relief, ombrage), g chaleur (ondulation de l'air), b motif de matière, a variation aléatoire
 import {
-  ST, CR, CG, CB, GAS_A, LALPHA, FE_COL, FOAM_COL, FTINT, NT,
+  ST, CR, CG, CB, GAS_A, LALPHA, FE_COL, FOAM_COL, FTINT, NT, PATD, GLOW,
   E, FIRE, FE, FEL, DEBRIS, LEST, FOAM, H2O2, BURN, GLASS, BENCH,
   SAND, STONE, WOOD, ICE, CU, AL, MG, NA, POT, LI, CD, URA, FP, CARB, ORE, NACL, KI, BIC, NAOH, OXI, SUL, SOAP, LAVA, GLASSL, COR,
 } from '../materials.js';
@@ -60,6 +60,8 @@ export function fillBuffers(vm) {
       ga = .55; gr = er * .5 * ga; gg = eg * .5 * ga; gb = ebb * .5 * ga;
     } else if (s === 4) {
       ga = GAS_A[t]; gr = CR[t] * ga; gg = CG[t] * ga; gb = CB[t] * ga;
+      // décharge électrique dans les gaz rares (l'étincelle les chauffe) : lueur colorée
+      const gl = GLOW[t]; if (gl && T > 250) { const u = Math.min((T - 250) / 700, 1); er = gl[0] * u; eg = gl[1] * u; ebb = gl[2] * u; ga = Math.max(ga, .35 * u); gr = er * ga; gg = eg * ga; gb = ebb * ga; }
     } else {
       let cr, cg, cb;
       if (t === FE || t === FEL) { const c = FE_COL[q[i] < .02 ? 0 : q[i] <= 2.1 ? 1 : 2]; cr = c[0]; cg = c[1]; cb = c[2]; }
@@ -78,9 +80,9 @@ export function fillBuffers(vm) {
       }
       if (s === 3) {
         la = LALPHA[t] / 255; lr = r * la; lg = g * la; lb = b * la; occ = 150;
-        pat = PAT[t];
+        pat = PAT[t] || PATD[t];
       } else {
-        a = t === GLASS ? 200 : 255; occ = 255; pat = PAT[t];
+        a = t === GLASS ? 200 : 255; occ = 255; pat = PAT[t] || PATD[t];
         if (dmg[i] > 0) { const d = Math.min(dmg[i], 1) * .35; r *= 1 - d; g *= 1 - d; b *= 1 - d; }
       }
     }

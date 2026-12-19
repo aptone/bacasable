@@ -6,11 +6,16 @@ import { allocPressure } from './sim/pressure.js';
 import { allocBlast } from './sim/blast.js';
 import { initRigid, allocRigid, SPS, rigidStats, bodies, pokeAt } from './sim/rigid.js';
 import * as grid from './grid.js';
+import * as reg from './chem/registry.js';
+import * as mats from './materials.js';
+import * as scenes from './scenes.js';
+import * as ui from './ui.js';
 import { step } from './sim/step.js';
 import { initRender, sizeRender, render } from './render/gl.js';
 import { cv, stage } from './dom.js';
 import { paused, simSpeed, takeSteps, renderTools, buildPt, loadScene, toast } from './ui.js';
 import { checkGuide } from './experiments.js';
+import { scanSeen } from './synth.js';
 import { applyBrush, updateRead } from './brush.js';
 
 function fit() {
@@ -32,7 +37,7 @@ function fit() {
 let stepAcc = 0, lastT = 0;
 // mesures de performance, consultables dans la console : __lab
 const perf = { step: 0, render: 0 };
-window.__lab = { perf, rigidStats, grid: () => [W, H], bodies, g: grid, pokeAt };
+window.__lab = { perf, rigidStats, grid: () => [W, H], bodies, g: grid, pokeAt, reg, mats, step, scenes, ui };
 function loop(now) {
   const dt = lastT ? Math.min(now - lastT, 100) : 0; lastT = now;
   if (W) {
@@ -41,7 +46,7 @@ function loop(now) {
     if (!paused) { stepAcc += dt * SPS * simSpeed / 1000; n = Math.min(stepAcc | 0, 4); stepAcc -= n; if (stepAcc > 4) stepAcc = 0; }
     else n = takeSteps();
     const t0 = performance.now();
-    for (let k = 0; k < n; k++) { step(); if (frame % 10 === 0) checkGuide(); }
+    for (let k = 0; k < n; k++) { step(); if (frame % 10 === 0) checkGuide(); if (frame % 90 === 0) scanSeen(); }
     const t1 = performance.now();
     render(now);
     const t2 = performance.now();

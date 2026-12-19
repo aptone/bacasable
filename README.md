@@ -23,15 +23,16 @@ La source est `dev.html` + `src/`. Ne pas modifier `index.html` à la main : il 
 
 Dans la console du navigateur, `__lab.perf` donne le temps moyen d'un pas de simulation et d'une image (en ms), et `__lab.rigidStats()` le nombre de corps rigides et de corps éveillés.
 
-## État actuel (v5)
+## État actuel (v6)
 
-### Matières (49 types)
+### Matières (environ 380 types)
 
 | Famille | Contenu |
 |---|---|
-| Éléments du tableau périodique (15 actifs sur 118) | H, He, Li, C, O, Na, Mg, Al, S, Cl, K, Fe, Cu, Cd, U-235 |
-| Composés | eau, eau oxygénée colorée, iodure de potassium, bicarbonate, vinaigre, soude caustique, rouille Fe₂O₃, sel, CO₂, huile, savon, glycérine |
-| Matériaux | sable, pierre, bois, glace, lave, verre, fer, acier, fonte (teneur en carbone suivie par cellule) |
+| Éléments du tableau périodique (les 118) | chacun avec ses vraies données (masse, fusion, ébullition, masse volumique, électronégativité, nombres d'oxydation) et ses phases accessibles entre −200 et 3000 °C : azote et oxygène liquides, mercure et brome liquides, vapeurs d'iode et de brome, gallium qui fond à 30 °C… Les éléments au-delà du fermium, éphémères, se désintègrent aussitôt posés. |
+| Composés | une soixantaine de composés répertoriés (acides chlorhydrique, sulfurique, nitrique, eau régale, ammoniac, méthane, éthanol, sucre, calcaire, chaux, sulfate de cuivre, salpêtre, permanganate, oxydes, sulfures, XeF₂, UF₆…), plus les sels, oxydes et solutions que le jeu construit à la demande à partir des charges des ions |
+| Matériaux | sable, pierre, bois, glace, lave, verre, fer, acier, fonte (teneur en carbone suivie par cellule), ciment et béton, plâtre, poudre noire |
+| Alliages | bronze, laiton, soudure étain-plomb, électrum, or rose, acier inoxydable, galinstan (liquide à 20 °C), amalgames |
 | Gaz | air (avec sa fraction d'O₂), H₂, O₂, CO₂, He, Cl₂, SO₂, vapeur, fumée |
 
 ### Matériel et outils
@@ -41,7 +42,11 @@ Dans la console du navigateur, `__lab.perf` donne le temps moyen d'un pas de sim
 - **Vues :** normale, thermique, contraintes mécaniques.
 - **Vitesse :** pas de temps fixe (30 pas/s à ×1, indépendant de la fréquence de l'écran), ×¼ à ×2 ; pas-à-pas avec le bouton « Pas ▸ » ou la touche N ; touches − et + pour la vitesse.
 
-### Réactions (22)
+### Atelier de synthèse
+
+Bouton « Synthèse » : on met des atomes dans un creuset en touchant le tableau périodique, et le jeu dit ce qu'ils donnent. Un composé du catalogue est reconnu quel que soit l'ordre des atomes ; un métal et un anion (simple ou polyatomique : sulfate, nitrate, carbonate, hydroxyde…) donnent un sel si les charges s'équilibrent, sinon le jeu explique pourquoi et propose la formule équilibrée ; deux métaux donnent un alliage s'il est connu ; fer et carbone donnent de l'acier ou de la fonte selon le pourcentage. La fiche affiche l'état à 20 °C, les températures de fusion et d'ébullition, la masse volumique, la masse molaire, le type de liaison d'après la différence d'électronégativité, et comment obtenir le produit par une réaction dans le bac. Les propriétés des sels construits à la demande sont estimées et signalées comme telles. « Prendre en main » ajoute le produit à la catégorie Créations. Le catalogue garde trace de ce qui a été obtenu dans le bac.
+
+### Réactions (64)
 
 - **Combustions :** H₂, carbone, bois, huile, soufre (flamme bleue), magnésium (flamme blanche).
 - **Métaux alcalins dans l'eau :** Li, Na et K, de réactivité croissante ; K s'enflamme.
@@ -54,12 +59,21 @@ Dans la console du navigateur, `__lab.perf` donne le temps moyen d'un pas de sim
 - **Pyrolyse du bois** en charbon de bois.
 - **Fusion de la silice** en verre.
 - **Tests de flamme :** Li rouge, Na jaune, K lilas, Cu vert.
-- **Fission de l'U-235** par neutrons, modérée par l'eau ou le carbone, absorbée par le cadmium.
+- **Fission de l'U-235 et du Pu-239** par neutrons, modérée par l'eau ou le carbone, absorbée par le cadmium, le bore, le gadolinium, le samarium, l'europium ou le hafnium. Le californium émet des neutrons.
+- **Halogènes :** fluor, chlore, brome et iode sur les métaux, avec une réactivité décroissante dans la colonne ; H₂ + Cl₂ ; Cl₂ qui chasse l'iode de KI ; le fluor qui ronge le verre et oxyde le xénon (XeF₂).
+- **Acides :** attaque des métaux selon leur pouvoir réducteur (H₂ ou NO₂ brun), l'eau régale qui dissout l'or, neutralisation, effervescence des carbonates, dilution de l'acide sulfurique, serpent de carbone.
+- **Solutions :** une solution saline portée à ébullition laisse cristalliser son sel (le sulfate de cuivre en bleu).
+- **Métaux :** combustions colorées (Ca, Sr, Ba, B, Zn…), étincelles du cérium, phosphore blanc qui s'enflamme seul à l'air, alcalino-terreux dans l'eau, Rb et Cs encore plus violents que K, sulfures (Zn + S, Hg + S à froid), réduction des oxydes par le carbone, palladium qui absorbe l'hydrogène, platine catalyseur, magnésium qui brûle dans le CO₂.
+- **Alliages et amalgames** par contact de métaux dont l'un est fondu ; dorure au mercure.
+- **Chimie minérale :** calcaire → chaux vive → chaux éteinte → calcaire, oxyde de mercure de Lavoisier et Priestley, sulfate de cuivre qui perd et reprend son eau, prise du béton et du plâtre.
+- **Gaz :** NH₃ + HCl en fumée blanche, dissolution de l'ammoniac et du chlorure d'hydrogène dans l'eau, synthèse Haber-Bosch sur le fer, combustion du méthane, du CO, de H₂S et de l'éthanol en flamme bleue, poudre noire, permanganate et glycérine.
+- **Radioactivité :** le polonium s'échauffe jusqu'à 650 °C, le radium et l'actinium luisent, les éléments éphémères se désintègrent.
+- **Décharge dans les gaz rares :** hélium, néon, argon, krypton et xénon luisent de leur couleur sous l'étincelle.
 
 ### Scènes et expériences guidées
 
 - **Scènes libres :** Paillasse, Thermite, Réacteur, Banc de flexion, Haut fourneau, Hydrogène.
-- **Expériences guidées pas à pas**, avec validation automatique de chaque étape puis l'équation et l'explication : savon, dentifrice d'éléphant, tests de flamme, thermite, réaction en chaîne.
+- **Expériences guidées pas à pas**, avec validation automatique de chaque étape puis l'équation et l'explication : savon, dentifrice d'éléphant, tests de flamme, thermite, réaction en chaîne, l'acier qui flotte sur le mercure, phosphore blanc, fumée de chlorure d'ammonium, bronze, zinc et soufre, acide nitrique et cuivre, or dans l'eau régale, enseignes au néon, cycle de la chaux, serpent de carbone, azote liquide.
 - **Carnet :** défis, réactions observées, notes sur le modèle.
 
 ## Modèle physique
@@ -95,6 +109,8 @@ Automate cellulaire. Une cellule représente un petit volume de matière, pas un
 ### Chimie
 
 Les réactions se déclenchent par contact entre voisins, au-delà d'un seuil de température, avec une probabilité donnée et un effet thermique. Les stœchiométries sont simplifiées.
+
+Les réactions d'origine sont codées une à une dans `chem.js`. Les nouvelles passent par `genchem.js`, qui raisonne par familles plutôt que matière par matière : un halogène cherche un métal voisin, un acide un métal, une base ou un carbonate, un métal son comburant ; le produit est calculé à partir des nombres d'oxydation (`saltOf(Z, anion)`), puis créé à la première demande s'il n'existe pas encore. Les phases des éléments et des composés sont reliées par `link()` et passent par la même fonction de changement de phase avec chaleur latente que l'eau.
 
 ### Neutrons
 
@@ -137,13 +153,15 @@ La simulation prépare à chaque image cinq textures de la taille de la grille :
 - **Modèle de flexion approché.** La poutre est calculée comme deux consoles partant des appuis : la rupture apparaît près des appuis, et le moment vaut environ deux fois celui d'une poutre encastrée.
 - **Pression simplifiée.** L'air n'est pas compressible : une branche fermée se remplit comme une branche ouverte. La surpression des gaz ne pousse que les objets, pas les liquides ni les poudres qui bordent la poche.
 - **Stœchiométrie et cinétique non conservées.** Ce sont des probabilités par contact, sans bilan de masse exact.
+- **Chimie par familles.** Les produits générés prennent le nombre d'oxydation le plus courant du métal ; les sels construits à la demande ont des propriétés estimées (couleur, fusion, densité). Les sels dissous ne sont pas suivis ion par ion : une solution garde le nom du premier sel formé. Les molécules covalentes hors catalogue ne peuvent pas être posées.
+- **Décharge électrique figurée.** Les gaz rares luisent parce que l'étincelle les chauffe ; il n'y a pas encore de courant électrique.
 - **Échelle incohérente.** Le labo de chimie et le banc de flexion partagent la même grille, alors que 10 cm par cellule ne convient pas pour un bécher.
 - **Rendu :** la mousse se comporte comme une poudre légère, la flamme du bec Bunsen reste petite et les flammes du potassium sont brèves. Pas d'ombres portées : la lumière des sources chaudes est diffuse.
 - **Poids du fichier.** Rapier embarqué fait passer `index.html` à environ 3,5 Mo.
 
 ## Pistes pour la suite
 
-1. **Décrire les matières et les réactions dans des tables de données (JSON).** Une réaction se définirait par ses réactifs, sa condition, sa probabilité, sa variation de chaleur et ses produits, à la place des `switch` codés en dur.
+1. **Basculer les réactions d'origine (`chem.js`) dans la chimie par familles** et décrire le catalogue en JSON.
 2. **Électricité :** conducteurs, pile, électrolyse de l'eau (production de H₂ et O₂), effet Joule.
 3. **Nouvelles expériences guidées :** électrolyse, recristallisation du sel, distillation, combustion du fer, haut fourneau complet jusqu'à l'acier, levier ou catapulte avec les corps rigides.
 4. **Échelle par scène** (mm pour la chimie, cm pour les structures) et un affichage d'unités cohérent.
@@ -156,11 +174,15 @@ La simulation prépare à chaque image cinq textures de la taille de la grille :
 |---|---|
 | `dev.html`, `src/style.css` | page et styles |
 | `src/main.js` | démarrage, dimensionnement, boucle à pas de temps fixe |
-| `src/materials.js`, `src/elements.js`, `src/names.js` | tables des matières, tableau périodique, noms affichés |
+| `src/materials.js`, `src/elements.js`, `src/names.js` | tables des matières (et `addMat` pour en ajouter), tableau périodique, noms affichés |
+| `src/chem/data.js` | données des 118 éléments |
+| `src/chem/formula.js` | lecture des formules, nomenclature des composés ioniques |
+| `src/chem/registry.js` | création des matières des éléments, composés et alliages ; produits construits à la demande |
+| `src/synth.js` | atelier de synthèse et catalogue |
 | `src/reactions.js` | catalogue des réactions et défis, suivi des observations |
 | `src/grid.js` | état de la grille et utilitaires de voisinage |
 | `src/sim/step.js` | un pas complet |
-| `src/sim/move.js`, `heat.js`, `chem.js` | mouvement des poudres, liquides et gaz ; chaleur et changements de phase ; chimie |
+| `src/sim/move.js`, `heat.js`, `chem.js`, `genchem.js` | mouvement des poudres, liquides et gaz ; chaleur et changements de phase ; chimie d'origine ; chimie par familles |
 | `src/sim/structure.js` | résistance des matériaux |
 | `src/sim/rigid.js` | corps rigides Rapier et couplage avec la grille |
 | `src/sim/pressure.js`, `src/sim/blast.js` | vases communicants ; surpression des gaz et souffle des explosions |

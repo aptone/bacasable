@@ -2,7 +2,7 @@
 // La dynamique (chute, rotation, chocs) est confiée à Rapier dans rigid.js ; ici on ne calcule que les contraintes.
 import { hooks } from '../hooks.js';
 import { H, N, W, aux, bodyMark, dmg, obj, q, temp, type, vy } from '../grid.js';
-import { A, AV, CD, CU, DEBRIS, DENS, FE, FP, GLASS, GR, ICE, LEST, NX, NY, ST, STONE, URA, WOOD, feStr, fr } from '../materials.js';
+import { BRIT, CSTRT, STRT, A, AV, CD, CU, DEBRIS, DENS, FE, FP, GLASS, GR, ICE, LEST, NX, NY, ST, STONE, URA, WOOD, feStr, fr } from '../materials.js';
 import { matName } from '../names.js';
 import { found } from '../reactions.js';
 export let grounded,hh,Wt,Mm,R,comp,queue,cellsBuf,cStart,cLen;
@@ -15,10 +15,10 @@ export function strength(i){
     case STONE:return 15e6;case ICE:return 1.5e6;case GLASS:return 45e6;case WOOD:return T>200?20e6:40e6;
     case CU:return 220e6;case URA:return 400e6;case CD:return 70e6;case FP:return 50e6;
     case FE:{let s=feStr(q[i])*1e6;if(T>400)s*=Math.max(.03,1-(T-400)/400);return s;}
-  } return 1e12;
+  } return STRT[t]||1e12;
 }
-export function compStr(i){switch(type[i]){case STONE:return 150e6;case ICE:return 5e6;case WOOD:return 30e6;case GLASS:return 800e6;case FE:return strength(i);case CU:return 220e6;case CD:return 70e6;case FP:return 50e6;}return 1e12;}
-export function brittle(i){const t=type[i];return t===STONE||t===ICE||t===GLASS||t===FP||(t===FE&&q[i]>2.1);}
+export function compStr(i){switch(type[i]){case STONE:return 150e6;case ICE:return 5e6;case WOOD:return 30e6;case GLASS:return 800e6;case FE:return strength(i);case CU:return 220e6;case CD:return 70e6;case FP:return 50e6;}return CSTRT[type[i]]||1e12;}
+export function brittle(i){const t=type[i];return t===STONE||t===ICE||t===GLASS||t===FP||(t===FE&&q[i]>2.1)||BRIT[t]===1;}
 export let lastBreakToast=0,heavyHold=0;
 export function failCell(j,ratio,sig,str){
   let broke=false;
