@@ -3,7 +3,7 @@
 import { ST, DENS, AMB, NX, NY } from './materials.js';
 
 export let W = 0, H = 0, N = 0, frame = 0;
-export let type, temp, vy, shade, stamp, q, lat, dmg, aux, flash, cher, obj;
+export let type, temp, vy, vx, shade, stamp, q, lat, dmg, aux, flash, cher, obj;
 // bodyMark[i] = numéro du corps rigide (Rapier) qui occupe la cellule, + 1 ; 0 si aucun
 export let bodyMark;
 export let objSeq = 0, curObj = 0;
@@ -14,7 +14,7 @@ export function tick() { frame++; }
 
 export function alloc(w, h) {
   W = w; H = h; N = w * h;
-  type = new Uint16Array(N); temp = new Float32Array(N).fill(AMB); vy = new Float32Array(N);
+  type = new Uint16Array(N); temp = new Float32Array(N).fill(AMB); vy = new Float32Array(N); vx = new Float32Array(N);
   shade = new Uint8Array(N); stamp = new Uint32Array(N); q = new Float32Array(N).fill(.21);
   lat = new Float32Array(N); dmg = new Float32Array(N); aux = new Uint16Array(N);
   flash = new Float32Array(N); cher = new Float32Array(N); obj = new Uint32Array(N);
@@ -33,7 +33,7 @@ export function adoptObj(i, t) {
 }
 export function setT(i, t, T, qq, a) {
   if (ST[t] === 1 && type[i] !== t && !bodyMark[i]) obj[i] = adoptObj(i, t);
-  type[i] = t; temp[i] = T; q[i] = qq; aux[i] = a; lat[i] = 0; vy[i] = 0; dmg[i] = 0;
+  type[i] = t; temp[i] = T; q[i] = qq; aux[i] = a; lat[i] = 0; vy[i] = 0; vx[i] = 0; dmg[i] = 0;
 }
 export function swap(a, b) {
   let t = type[a]; type[a] = type[b]; type[b] = t;
@@ -41,6 +41,7 @@ export function swap(a, b) {
   t = aux[a]; aux[a] = aux[b]; aux[b] = t;
   let f = temp[a]; temp[a] = temp[b]; temp[b] = f;
   f = vy[a]; vy[a] = vy[b]; vy[b] = f;
+  f = vx[a]; vx[a] = vx[b]; vx[b] = f;
   f = q[a]; q[a] = q[b]; q[b] = f;
   f = lat[a]; lat[a] = lat[b]; lat[b] = f;
   f = dmg[a]; dmg[a] = dmg[b]; dmg[b] = f;

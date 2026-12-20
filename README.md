@@ -23,7 +23,7 @@ La source est `dev.html` + `src/`. Ne pas modifier `index.html` à la main : il 
 
 Dans la console du navigateur, `__lab.perf` donne le temps moyen d'un pas de simulation et d'une image (en ms), et `__lab.rigidStats()` le nombre de corps rigides et de corps éveillés.
 
-## État actuel (v6)
+## État actuel (v6.1)
 
 ### Matières (environ 380 types)
 
@@ -93,6 +93,9 @@ Automate cellulaire. Une cellule représente un petit volume de matière, pas un
 ### Mouvement
 
 - **Poudres et liquides :** chute accélérée, glissement diagonal, étalement des liquides selon leur viscosité, stratification par densité réelle, percolation d'un liquide dense à travers une poudre.
+- **Vitesse en deux dimensions :** chaque cellule de poudre ou de liquide porte une vitesse verticale et une vitesse horizontale. La vitesse limite de chute dépend de la masse volumique (traînée de l'air) : la mousse et les poudres légères tombent lentement. À l'atterrissage, la vitesse de chute devient un élan horizontal ; un liquide qui tombe vite rebondit en gouttelettes. Un liquide garde la direction de son écoulement, rebondit sur les parois (vagues) et transmet son élan au liquide voisin ; l'élan s'amortit selon la viscosité.
+- **Talus des poudres :** chaque poudre a un coefficient de frottement. Les grains roulent au bas des pentes et emportent de l'élan : le sable forme un tas d'environ 35 à 40°. Les poudres collantes ou anguleuses (bicarbonate, gravats, charbon, oxydes, mousse) ne glissent que si la pente dépasse 2 pour 1, d'où des tas d'environ 57 à 60°.
+- **Projections :** une explosion lance les poudres et les liquides voisins en gerbe, plus vite près du foyer ; un objet qui tombe vite dans un liquide le projette en éclaboussures.
 - **Gaz :** poussée d'Archimède calculée avec la loi des gaz parfaits ρ(T) = ρ₀·293/(T+273), ce qui donne la convection de l'air chaud. Les gaz diffusent, et deux gaz déjà mélangés ne se séparent presque pas.
 
 ### Thermique

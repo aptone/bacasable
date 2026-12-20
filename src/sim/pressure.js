@@ -2,7 +2,7 @@
 // L'automate fait couler et s'étaler le liquide, mais ne transmet pas la pression : dans un tube en U, les deux
 // niveaux ne s'égalisent jamais. Ici, chaque masse de liquide connexe fait passer du liquide de sa surface libre
 // la plus haute vers sa case libre la plus basse, tant que l'écart dépasse une case. La masse est conservée.
-import { W, H, N, type, vy, bodyMark, swap } from '../grid.js';
+import { W, H, N, type, vy, vx, bodyMark, swap } from '../grid.js';
 import { ST, VISC } from '../materials.js';
 
 let label, queue, gen = 0;
@@ -48,7 +48,7 @@ export function pressure() {
       const k = s + ((Math.random() * (e - s)) | 0);
       const a = surf[k], b = free[f], yb = (b / W) | 0;
       if (yb < ys + 2) break;
-      swap(a, b); vy[b] = 0;
+      swap(a, b); vy[b] = 0; vx[b] = 0;
       surf[k] = surf[s]; s++; f++;
     }
   }

@@ -5,7 +5,7 @@
 // s'égalise dans toute la poche et pousse chaque paroi selon sa normale (p × surface). Dans une enceinte
 // fermée, elle monte jusqu'à soulever le couvercle ; dès que la poche s'ouvre sur l'extérieur, elle retombe.
 // À l'air libre ne reste qu'un coup de souffle local, qui repousse aussi la matière meuble.
-import { W, H, N, type, bodyMark, swap, flash } from '../grid.js';
+import { W, H, N, type, bodyMark, swap, flash, vx, vy } from '../grid.js';
 import { ST } from '../materials.js';
 import { blastBodies, pressBody } from './rigid.js';
 
@@ -95,7 +95,8 @@ export function processBlasts() {
   }
 }
 
-// Repousse les poudres, liquides et gaz d'une case vers l'extérieur, en partant du bord du disque.
+// Repousse les poudres, liquides et gaz d'une case vers l'extérieur, en partant du bord du disque,
+// et lance les poudres et les liquides : ils retombent ensuite en cloche, plus vite près du foyer.
 function pushOut(cx, cy, r) {
   const cells = [];
   const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.ceil(cx + r));
@@ -107,8 +108,13 @@ function pushOut(cx, cy, r) {
     if ((s === 2 || s === 3 || s === 4) && !bodyMark[i]) cells.push([d, i, dx / d, dy / d]);
   }
   cells.sort((a, b) => b[0] - a[0]);
-  for (const [, i, ux, uy] of cells) {
+  for (const [d, i, ux, uy] of cells) {
     const x = i % W, y = (i / W) | 0, nx = x + Math.round(ux), ny = y + Math.round(uy);
+    const s = ST[type[i]];
+    if (s === 2 || s === 3) {
+      const sp = Math.min(6, r * .9) * (1 - .6 * d / r);
+      vx[i] += ux * sp; vy[i] = Math.min(vy[i], uy * sp - sp * .4);   // un peu vers le haut : les débris partent en gerbe
+    }
     if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
     const j = ny * W + nx;
     if (type[j] === 0 && !bodyMark[j]) swap(i, j);

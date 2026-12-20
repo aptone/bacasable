@@ -13,7 +13,7 @@
 //   7. retamponnage des corps qui ont bougé, en écartant poudres et liquides.
 import RAPIER from '@dimforge/rapier2d-compat';
 import { ST, DENS, AV, LEST, BENCH, GLASS, ICE, STONE, FE, FP, DEBRIS, NX, NY } from '../materials.js';
-import { W, H, N, type, temp, q, lat, dmg, aux, shade, obj, bodyMark, vy, nextObj } from '../grid.js';
+import { W, H, N, type, temp, q, lat, dmg, aux, shade, obj, bodyMark, vy, vx, nextObj } from '../grid.js';
 
 export const SPS = 30;              // pas de simulation par seconde simulée
 const DT = 1 / SPS;
@@ -332,7 +332,7 @@ function updateLoad(b, level) {
     let j = i - W, m = 0, n = 0;
     while (j >= 0 && n < 48) {
       const tt = type[j], st = ST[tt];
-      if (vy[j] > .5) break;                        // matière encore en chute : pas portée
+      if (vy[j] > .5 || vy[j] < -.5) break;                        // matière encore en chute : pas portée
       if (st === 2) m += DENS[tt] * AV;
       else if (st === 3) { if (wet) break; m += DENS[tt] * AV; }
       else break;
@@ -420,8 +420,13 @@ function unstamp(b) {
   b.pw.length = 0; b.pl.length = 0;
 }
 const freeFor = i => { const s = ST[type[i]]; return (s === 0 || s === 4) && !bodyMark[i] && !claim[i] && type[i] === 0; };
+// kx, ky : élan donné à la matière chassée par un corps rapide (éclaboussure quand un objet tombe dans l'eau)
+let kickX = 0, kickY = 0, kickCx = 0;
 function moveCell(i, j) {
-  type[j] = type[i]; temp[j] = temp[i]; q[j] = q[i]; lat[j] = lat[i]; aux[j] = aux[i]; shade[j] = shade[i]; vy[j] = 0; obj[j] = obj[i];
+  type[j] = type[i]; temp[j] = temp[i]; q[j] = q[i]; lat[j] = lat[i]; aux[j] = aux[i]; shade[j] = shade[i]; obj[j] = obj[i];
+  const s = ST[type[j]];
+  if ((s === 2 || s === 3) && (kickX || kickY)) { vy[j] = kickY * (.6 + Math.random() * .6); vx[j] = (j % W + .5 < kickCx ? -1 : 1) * kickX * (.5 + Math.random()); }
+  else { vy[j] = 0; vx[j] = 0; }
 }
 // Matière déplacée par un corps qui entre dans une case : elle part vers la case d'air libre la plus proche
 // en traversant le liquide ou la poudre (recherche en largeur). La masse est conservée et le niveau monte.
@@ -463,12 +468,16 @@ function stamp(b) {
     if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue;
     const g = gy * W + gx; if (!claim[g]) { claim[g] = 2; cw.push(g); }
   }
+  // élan de la matière chassée : un corps qui entre vite dans un liquide le projette en gerbe
+  const lv = b.rb.linvel(), sp = Math.hypot(lv.x, lv.y) * DT;
+  if (sp > 1.2) { kickY = -Math.min(5, sp * .7); kickX = Math.min(3, sp * .45); kickCx = t.x; } else { kickX = kickY = 0; }
   for (let k = 0; k < tw.length; k++) {
     const i = tw[k], l = tl[k];
     if (type[i] !== 0 && ST[type[i]] !== 1) displace(i);
     type[i] = b.lt[l]; temp[i] = b.lT[l]; q[i] = b.lq[l]; lat[i] = b.llat[l]; dmg[i] = b.ldmg[l]; aux[i] = b.laux[l]; shade[i] = b.lsh[l];
-    obj[i] = b.objId; bodyMark[i] = tag; vy[i] = 0;
+    obj[i] = b.objId; bodyMark[i] = tag; vy[i] = 0; vx[i] = 0;
   }
+  kickX = kickY = 0;
   for (const i of tw) claim[i] = 0;
   for (const i of cw) claim[i] = 0;
   b.pw = tw; b.pl = tl; b.sx = t.x; b.sy = t.y; b.sa = a;

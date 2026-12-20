@@ -15,6 +15,8 @@ export const CAP=grow(Float32Array,[1,2,2,4,2,1.2,2,3,1,2,1.5,1,1,1,1,1.5,2,1.5,
  1.2,1.2,1.2,1,1,1,1,.8,1,1,1,1.2,3.5,1,1,1.5,4,1.5,1,3,1.5,1,1,1.5,3.8,2,2.4]);
 export const DISP=new Uint8Array(NT); DISP[WATER]=5;DISP[OIL]=3;DISP[LAVA]=1;DISP[FEL]=2;DISP[GLASSL]=1;DISP[H2O2]=4;DISP[VIN]=5;DISP[COR]=1;DISP[SODA]=5;DISP[GLYC]=2;
 export const VISC=new Float32Array(NT).fill(1); VISC[OIL]=.85;VISC[LAVA]=.25;VISC[FEL]=.8;VISC[GLASSL]=.06;VISC[COR]=.3;VISC[FOAM]=.25;VISC[GLYC]=.35;
+// frottement des poudres (0 : billes qui roulent, 1 : poudre collante) : il fixe l'angle du talus et l'élan des grains qui roulent
+export const FRIC=new Float32Array(NT).fill(.3); FRIC[DEBRIS]=.6;FRIC[CARB]=.5;FRIC[BIC]=.6;FRIC[OXI]=.55;FRIC[ORE]=.45;FRIC[FOAM]=.8;FRIC[SUL]=.4;FRIC[SAND]=.3;FRIC[NACL]=.25;FRIC[KI]=.3;
 export const DIFF=new Float32Array(NT); DIFF[H2]=.5;DIFF[O2]=.25;DIFF[CO2]=.2;DIFF[STEAM]=.25;DIFF[SMOKE]=.25;DIFF[FIRE]=.3;DIFF[HE]=.5;DIFF[CL2]=.2;DIFF[SO2]=.2;
 export const NAME=['Air','Pierre','Sable','Eau','Glace','Vapeur','Huile','Lave','Flamme','Bois','Fer','Fumée','Dihydrogène','Dioxygène','Dioxyde de carbone','Carbone','Rouille','Métal en fusion','Verre fondu','Verre','Gravats','Lest',
  'Sodium','Potassium','Lithium','Magnésium','Aluminium','Cuivre','Soufre','Uranium','Cadmium','Hélium','Dichlore','Sel','Eau oxygénée','Iodure de potassium','Mousse','Bicarbonate de soude','Vinaigre','Oxyde','Dioxyde de soufre','Paillasse','Bec Bunsen','Produits de fission','Corium','Soude caustique','Soude en solution','Savon','Glycérine'];
@@ -57,6 +59,7 @@ export function addMat(d){
   ST[t]=d.st;DENS[t]=d.dens;KC[t]=d.kc??(d.metal?.15:.04);CAP[t]=d.cap??(d.st===4?1:d.metal?1.2:1.8);
   NAME[t]=d.name;FORM[t]=d.form??'';COL[t]=d.col;CR[t]=d.col[0];CG[t]=d.col[1];CB[t]=d.col[2];
   if(d.st===3){DISP[t]=d.disp??3;VISC[t]=d.visc??1;LALPHA[t]=d.la??255;}
+  if(d.st===2)FRIC[t]=d.fric??.3;
   if(d.st===4){DIFF[t]=d.diff??.25;GAS_A[t]=d.ga??.12;}
   if(d.z)ZOF[t]=d.z; if(d.metal)METAL[t]=1;
   STRT[t]=(d.str??60)*1e6;CSTRT[t]=(d.cstr??(d.str??60)*1.5)*1e6;BRIT[t]=d.brit?1:0;
