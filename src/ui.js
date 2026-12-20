@@ -37,7 +37,26 @@ export function swatch(it){
   if(it.foam)return 'linear-gradient(90deg,#ff78b0,#60baff,#7ce87e)';
   const c=COL[it.t];return `rgb(${c.join(',')})`;
 }
+// Barres défilantes : flèches ‹ ›, molette de la souris, glisser au doigt ou à la souris, barre de défilement visible.
+function scroller(el){
+  const wrap=document.createElement('div');wrap.className='scr';el.parentNode.insertBefore(wrap,el);
+  const mk=(d,txt,lab)=>{const b=document.createElement('button');b.type='button';b.className='scr-arr scr-'+(d<0?'l':'r');b.textContent=txt;b.setAttribute('aria-label',lab);
+    b.onclick=()=>el.scrollBy({left:d*el.clientWidth*.8,behavior:'smooth'});return b;};
+  const L=mk(-1,'‹','Défiler vers la gauche'),R=mk(1,'›','Défiler vers la droite');
+  wrap.append(L,el,R);
+  const upd=()=>{const max=el.scrollWidth-el.clientWidth;L.hidden=el.scrollLeft<=2;R.hidden=el.scrollLeft>=max-2;wrap.classList.toggle('over',max>2);};
+  el.addEventListener('scroll',upd,{passive:true});new ResizeObserver(upd).observe(el);
+  el.addEventListener('wheel',e=>{if(el.scrollWidth<=el.clientWidth)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;e.preventDefault();el.scrollLeft+=d;},{passive:false});
+  let sx=0,sl=0,drag=false,movedD=false;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag=true;movedD=false;sx=e.clientX;sl=el.scrollLeft;});
+  window.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-sx;if(Math.abs(d)>5)movedD=true;if(movedD)el.scrollLeft=sl-d;});
+  window.addEventListener('pointerup',()=>{drag=false;});
+  el.addEventListener('click',e=>{if(movedD){e.stopPropagation();e.preventDefault();movedD=false;}},true);
+  return upd;
+}
+const updCats=scroller(catsEl),updTools=scroller(toolsEl);
 export function renderTools(){
+  const keepC=catsEl.scrollLeft,keepT=toolsEl.dataset.cat===String(catIdx)?toolsEl.scrollLeft:0;
   catsEl.innerHTML='';
   CATS.forEach(([name],k)=>{const b=document.createElement('button');b.type='button';b.id='cat-'+k;b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-pressed',String(k===catIdx));b.onclick=()=>{catIdx=k;renderTools();};catsEl.appendChild(b);});
   toolsEl.innerHTML='';
@@ -48,6 +67,7 @@ export function renderTools(){
     b.onclick=()=>{if(it.k==='table'){openPt();return;} if(it.k==='synth'){hooks.openSynth();return;} tool=it;renderTools(); if(it.z)toast(elemInfo(it.z),4500);};
     toolsEl.appendChild(b);
   });
+  catsEl.scrollLeft=keepC;toolsEl.scrollLeft=keepT;toolsEl.dataset.cat=String(catIdx);updCats();updTools();
 }
 export function elemInfo(z){const e=ELEM[z];return `${e.n} (${SYMS[z-1]}, Z = ${z}, ${e.m} u) : ${e.i}`;}
 export function elemCard(z){const e=ELEM[z];return `<b>${e.n}</b> <span class="ptz">${SYMS[z-1]} · Z = ${z} · ${e.m} u</span><br><span class="ptp">${elemLine(z)}</span><br>${e.i}`;}
