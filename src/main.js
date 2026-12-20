@@ -24,7 +24,7 @@ function fit() {
   const ah = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   if (aw < 20 || ah < 20) return;
   if (!W) {
-    const cell = Math.max(3, Math.round(Math.sqrt(aw * ah / 14000)));
+    const cell = Math.max(3, Math.round(Math.sqrt(aw * ah / 26000)));
     alloc(Math.min(280, Math.max(70, Math.floor(aw / cell))), Math.min(220, Math.max(80, Math.floor(ah / cell))));
     allocStructure(N); allocPressure(); allocBlast(); allocRigid(); sizeRender();
     buildPt(); renderTools(); loadScene('paillasse');

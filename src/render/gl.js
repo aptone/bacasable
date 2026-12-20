@@ -64,21 +64,21 @@ void main(){
   // ondulation de l'air au-dessus des zones chaudes
   float heat = texture(auxL,uv).g;
   vec2 wob = vec2(vn(gp*.35+vec2(0.,time*2.3))-.5, vn(gp*.35+vec2(9.,time*1.9))-.5);
-  vec2 u = uv + wob*heat*1.6/grid;
+  vec2 u = uv + wob*heat*.7/grid;
   gp = u*grid;
 
   vec3 col = background(u);
 
   // liquides : alpha prémultiplié lissé, surface nette, reflet et miroitement
   vec4 L = texture(liq,u);
-  float la = smoothstep(.18,.42,L.a);
+  float la = smoothstep(.27,.33,L.a);
   if(la>0.){
     vec3 lc = L.rgb/max(L.a,1e-3);
     float above = texture(liq,u-vec2(0.,1.2/grid.y)).a;
     float solidAbove = texture(alb,u-vec2(0.,1.2/grid.y)).a;
     float surf = smoothstep(.3,.05,above)*la*(1.-solidAbove);
     float sh = vn(gp*vec2(.6,1.4)+vec2(time*.7,time*.3));
-    vec3 behind = background(u + vec2(sh-.5,0.)*2./grid);
+    vec3 behind = background(u + vec2(sh-.5,0.)*.8/grid);
     float alpha = clamp(L.a*1.15,0.,1.);
     vec3 liqc = mix(behind, lc*(.92+.16*sh), alpha);
     liqc += vec3(.85,.95,1.)*surf*.35;
@@ -113,19 +113,19 @@ void main(){
     float occB = texture(ao,u).r;
     float amb = 1. - .5*smoothstep(.45,.95,occB);
     vec3 light = texture(bloom,u).rgb;
-    vec3 sc = A.rgb*tex*dif*amb + spec + A.rgb*light*1.2;
+    vec3 sc = A.rgb*tex*dif*amb + spec + A.rgb*light*.9;
     col = mix(col, sc, A.a);
   }
 
   // gaz et flammes, flous
   vec4 G = texture(gas,u);
-  float gn = .75 + .5*vn(gp*.4 + vec2(time*.4,-time*.9));
+  float gn = .85 + .3*vn(gp*.4 + vec2(time*.4,-time*.9));
   col = col*(1.-G.a*gn) + G.rgb*gn;
 
   // émission nette + halo
   vec3 e1 = texture(emL,u).rgb;
   vec3 bl = texture(bloom,u).rgb;
-  col += e1*.85 + bl*1.6;
+  col += e1*.85 + bl*.9;
 
   // tonemapping filmique et vignettage
   col = col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);

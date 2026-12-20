@@ -23,7 +23,7 @@ La source est `dev.html` + `src/`. Ne pas modifier `index.html` à la main : il 
 
 Dans la console du navigateur, `__lab.perf` donne le temps moyen d'un pas de simulation et d'une image (en ms), et `__lab.rigidStats()` le nombre de corps rigides et de corps éveillés.
 
-## État actuel (v6.1)
+## État actuel (v6.2)
 
 ### Matières (environ 380 types)
 
@@ -146,7 +146,7 @@ Chaque objet solide (cellules connexes de même identifiant : un trait de pincea
 
 ### Rendu (WebGL2)
 
-La simulation prépare à chaque image cinq textures de la taille de la grille : couleur des solides, émission, liquides et gaz en alpha prémultiplié, et une texture auxiliaire (occupation, chaleur, motif de matière). Le shader de composition ajoute un grain propre à chaque matière (grains de sable, veines de la pierre, fibres du bois, métal brossé, reflets du verre), un relief éclairé par le haut tiré de l'occupation lissée, un ombrage d'ambiance à l'intérieur des tas, des liquides à surface lisse avec reflet et miroitement, des gaz flous, une ondulation de l'air chaud, un halo et une lumière portée par les sources chaudes, puis un tonemapping filmique. Les vues thermique et contraintes restent sans effets.
+La simulation prépare à chaque image cinq textures de la taille de la grille : couleur des solides, émission, liquides et gaz en alpha prémultiplié, et une texture auxiliaire (occupation, chaleur, motif de matière). Le shader de composition ajoute un grain propre à chaque matière (grains de sable, veines de la pierre, fibres du bois, métal brossé, reflets du verre), un relief éclairé par le haut tiré de l'occupation lissée, un ombrage d'ambiance à l'intérieur des tas, des liquides à surface lisse avec reflet et miroitement, des gaz flous, une ondulation de l'air chaud, un halo et une lumière portée par les sources chaudes, puis un tonemapping filmique. Les vues thermique et contraintes restent sans effets. Depuis la v6.2, la grille est plus fine (environ 26 000 cellules au lieu de 14 000 pour la même surface d'écran) et les effets qui adoucissaient l'image (bord des liquides, halo, ondulation de l'air chaud) sont plus discrets, pour une image plus nette.
 
 ## Limites connues (ce qui n'est « pas encore ça »)
 
